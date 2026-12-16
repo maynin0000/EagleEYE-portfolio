@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "manifest_id": "sample_data-v1",
+  "dataset_id": "sample_data",
+  "run_id": "S15P21A205-47-collect-suspect-01",
+  "purpose": "calibration",
+  "purpose_note": "morai-center-v1.0.0과 morai-state-filter-v1.0.0의 보정에 사용한 run이다. S15P21A205-158의 '보정 미사용 run' 최종 지표에는 쓸 수 없고 하네스 관통 확인에만 사용한다.",
+  "scenario": {
+    "collector_scenario": "collect_suspect",
+    "route_name": "kiapi_lc_left",
+    "regression_scenario_id": null,
+    "regression_scenario_note": "차로 변경 궤적을 포함하지만 MAP-LC-01 전용으로 수집한 run이 아니다."
+  },
+  "collection": {
+    "jira": "S15P21A205-47",
+    "tooling_commit": "0cc96a9",
+    "tooling_commit_note": "수집 도구 커밋. 데이터 생성(2026-09-09T14:50:09)이 커밋(2026-09-09T15:18:50)보다 앞선 같은 작업 세션이다.",
+    "generated": "2026-09-09T14:50:09+09:00",
+    "seed": null,
+    "seed_note": "수집 스크립트가 seed를 기록하지 않았다. 신규 run은 seed를 meta에 남긴다.",
+    "duration_s": 51.661319999955595,
+    "samples": 257,
+    "night": false
+  },
+  "simulator": {
+    "morai_build": "26.R1.H3",
+    "morai_build_source": "meta.json에 MORAI 버전 필드가 없다. morai-center-v1.0.0이 같은 dataset을 26.R1.H3으로 기록한 것을 따랐다.",
+    "map": "R_KR_PG_KIAPI",
+    "vehicle_model": {
+      "patrol": "2021_Hyundai_GV70_Sensor",
+      "suspect": "2021_Hyundai_G80"
+    },
+    "control_rate_hz": 20.0,
+    "sample_rate_hz": 5.0
+  },
+  "clock": {
+    "sim_time_field": "t_sim_us",
+    "sim_time_source": "Simulator/GetTimestamp (epoch us)",
+    "host_time_source": "UDP capture header host_epoch_ns",
+    "camera_acquisition": "MORAI packet header sec/nsec",
+    "lidar_acquisition": "VLP-16 payload offset 1200, microseconds since the top of the hour"
+  },
+  "sensors": {
+    "config_source": "context/sensors.json",
+    "camera": {
+      "unique_id": 4,
+      "period_s": 0.1,
+      "resolution": [
+        640,
+        480
+      ],
+      "fov_deg": 90.0,
+      "focal_length_px": 320.0
+    },
+    "lidar3d": {
+      "unique_id": 1,
+      "period_s": 0.2
+    },
+    "gps": {
+      "unique_id": 2,
+      "period_s": 0.1
+    },
+    "imu": {
+      "unique_id": 3,
+      "period_s": 0.05
+    },
+    "radar": {
+      "unique_id": 5,
+      "period_s": 0.05
+    }
+  },
+  "calibration_versions": {
+    "vehicle_center": "morai-center-v1.0.0",
+    "vehicle_state_filter": "morai-state-filter-v1.0.0",
+    "track_reassociation": "morai-track-reassociation-v1.0.0"
+  },
+  "split_id": "sample_data-center-v1",
+  "ground_truth": {
+    "primary": "target_gt/gt.csv",
+    "primary_note": "suspect 차량 컬럼(sus_*)이 평가 정답이다.",
+    "gt_sensor_status": "empty",
+    "gt_sensor_note": "MORAI GroundTruth 센서는 이 run에서 객체를 반환하지 않아 target_gt/gt_objects.jsonl이 비어 있다."
+  },
+  "storage": {
+    "root": "ai/datasets/sample_data",
+    "tracked_in_git": false
+  },
+  "files": [
+    {
+      "path": "context/meta.json",
+      "bytes": 9493,
+      "sha256": "dc1eb54b62cbbceeb13a3a9c6b8d8a052e6d8ea3755f455c96974a07eb433828"
+    },
+    {
+      "path": "context/camera_info.json",
+      "bytes": 597,
+      "sha256": "801ec6aaf0d3bfec9c2e4e6d1f47a3dd5f037720899ce637ce9bbf45c5946b8f"
+    },
+    {
+      "path": "context/sensors.json",
+      "bytes": 15382,
+      "sha256": "836ffea20a3ab5684f83d919819c4da585c4cd10956ef7e2009bdde703ee1cd5"
+    },
+    {
+      "path": "context/route.json",
+      "bytes": 54251,
+      "sha256": "093ef9e63ae007b0077af35a58a411891c4d75b085f80b4ab241154939489517"
+    },
+    {
+      "path": "ego/gps-2.bin",
+      "bytes": 89679,
+      "sha256": "4188420717490e71d93436d9da63e1512ad11f026c5a67fac22d18af65f0fd2b"
+    },
+    {
+      "path": "ego/imu-3.bin",
+      "bytes": 133985,
+      "sha256": "99cd6e62863a876d8ed401910a4b91c2861ac83db2c8347852b71a1f5222b5bd"
+    },
+    {
+      "path": "target_measurements/camera-4.bin",
+      "bytes": 35144704,
+      "sha256": "05e6aa928b8fc58349955ae49fa518df10f72a4c7d93d1cebfaccbe5b12de0fb"
+    },
+    {
+      "path": "target_measurements/lidar3d-1.bin",
+      "bytes": 45858918,
+      "sha256": "aea9a5229bbadd4103fbdde6ca6b33b20bc0a855f74d489e656fc2ed177fe8d0"
+    },
+    {
+      "path": "target_measurements/radar.jsonl",
+      "bytes": 18553346,
+      "sha256": "1727d64f5099ab1142342dde69bea7191113ea03921d7cd9ed62cbe6117fe775"
+    },
+    {
+      "path": "target_gt/gt.csv",
+      "bytes": 81606,
+      "sha256": "0cdd9a80bd25601d5c554f255bd36d04a0f742d1b1146a4447bbbaeb300d05cf"
+    },
+    {
+      "path": "target_gt/gt_objects.jsonl",
+      "bytes": 259,
+      "sha256": "7b8ed16f446879e089832b7720c0ed354e7fc05bab62469f489657c0d2b1ba96"
+    },
+    {
+      "path": "target_gt/events.jsonl",
+      "bytes": 621,
+      "sha256": "e760dc0615221c220357bd9778909a84e234929bb1823b9709930d32eac9a365"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "model": {
+    "timesteps": 25,
+    "hidden": 32,
+    "latent": 16,
+    "kernel_size": 3,
+    "dilations": [1, 2, 4, 8],
+    "dropout": 0.1
+  },
+  "epochs": 300,
+  "batch_size": 64,
+  "patience": 20,
+  "learning_rate": 0.001,
+  "behavior_weight": 0.0,
+  "quantile": 0.99,
+  "seed": 42,
+  "threads": 1
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "calibration_set_version": "morai-center-v1.0.0",
+  "source": "MORAI 26.R1.H3 sample_data/context/meta.json vehicle_spec; radial offset fitted on split sample_data-center-v1 calibration partition",
+  "calibration_split_id": "sample_data-center-v1",
+  "default_profile": "2021_Hyundai_G80",
+  "uncertainty": {
+    "base_radial_std_m": 0.08,
+    "base_tangential_std_m": 0.05,
+    "range_std_scale": 0.35,
+    "sparse_reference_points": 25,
+    "sparse_std_m": 0.12,
+    "profile_fallback_std_m": 0.20,
+    "direction_fallback_std_m": 0.15
+  },
+  "profiles": {
+    "2021_Hyundai_G80": {
+      "length_m": 4.995,
+      "width_m": 2.138,
+      "height_m": 1.481,
+      "offset_scales": {
+        "rear": 0.35065340246607074,
+        "fallback": 0.35065340246607074
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+name: eagleeye-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      TZ: Asia/Seoul
+      PGTZ: Asia/Seoul
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Only schema and non-secret reference data. Never mount db/init as a directory.
+      - ./db/init/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/production/02_reference.sql:/docker-entrypoint-initdb.d/02_reference.sql:ro
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  api:
+    image: ${APP_IMAGE:-eagleeye-api:prod}
+    build:
+      context: .
+      target: prod
+      additional_contexts:
+        web: ../frontend
+      args:
+        NODE_VERSION: ${NODE_VERSION:-22}
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgresql://${POSTGRES_USER:?required}:${POSTGRES_PASSWORD:?required}@db:5432/${POSTGRES_DB:?required}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?required}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?required}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      HEARTBEAT_DEGRADED_SEC: ${HEARTBEAT_DEGRADED_SEC:-6}
+      HEARTBEAT_OFFLINE_SEC: ${HEARTBEAT_OFFLINE_SEC:-20}
+      STREAM_URLS: ${STREAM_URLS:-}
+      ENABLE_DEV_API: "false"
+      TZ: Asia/Seoul
+    networks: [database, edge]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:3000/health/db]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.21.0
+    restart: unless-stopped
+    command: ["/mediamtx.yml"]
+    environment:
+      MTX_WEBRTCADDITIONALHOSTS: ${MEDIA_PUBLIC_HOST:?required}
+      MTX_WEBRTCALLOWORIGINS: ${MEDIA_ALLOWED_ORIGINS:?required}
+      # The current ROS publisher and FE do not send media credentials yet.
+      # Publishing is restricted to the configured ROS host IP/CIDR instead.
+      MTX_AUTHINTERNALUSERS_0_IPS: ${MEDIA_PUBLISH_IPS:?required}
+      MTX_AUTHINTERNALUSERS_2_USER: ${MEDIA_ADMIN_USER:?required}
+      MTX_AUTHINTERNALUSERS_2_PASS: ${MEDIA_ADMIN_PASSWORD:?required}
+    volumes:
+      - ./docker/mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - ${PUBLIC_BIND:-0.0.0.0}:8189:8189/udp
+      - ${PUBLIC_BIND:-0.0.0.0}:8189:8189/tcp
+      - 127.0.0.1:9997:9997/tcp
+      - 127.0.0.1:9998:9998/tcp
+    networks: [edge]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, /mediamtx, --validate-conf=/mediamtx.yml]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.50"
+          memory: 1536M
+        reservations:
+          memory: 256M
+    logging: *logging
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${PUBLIC_BIND:-0.0.0.0}:${HTTP_PORT:-80}:80"
+      - "${PUBLIC_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./docker/nginx/https.conf:/etc/nginx/conf.d/default.conf:ro
+      - certificates:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+      mediamtx:
+        condition: service_healthy
+    logging: *logging
+
+  # Start explicitly only before the first certificate exists. Stops before nginx starts.
+  acme:
+    image: nginx:stable-alpine
+    profiles: [bootstrap]
+    ports:
+      - "${PUBLIC_BIND:-0.0.0.0}:${HTTP_PORT:-80}:80"
+    volumes:
+      - ./docker/nginx/acme.conf:/etc/nginx/conf.d/default.conf:ro
+      - acme:/var/www/certbot:ro
+    networks: [edge]
+    logging: *logging
+
+  certbot:
+    image: certbot/certbot:latest
+    profiles: [tools]
+    volumes:
+      - certificates:/etc/letsencrypt
+      - acme:/var/www/certbot
+    networks: [edge]
+    logging: *logging
+
+networks:
+  database:
+    internal: true
+  edge:
+
+volumes:
+  pgdata:
+  certificates:
+  acme:

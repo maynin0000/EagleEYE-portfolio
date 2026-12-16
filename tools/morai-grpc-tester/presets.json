@@ -1,0 +1,127 @@
+{
+  "_comment": "RPC key('패키지.서비스/메서드') → 프리셋 배열. UI 의 '프리셋…' 드롭다운에 뜬다. 자유롭게 추가/수정할 것.",
+
+  "morai_sim_api.simualtor.Simulator/GetSimulatorVersion": [
+    { "name": "연결 확인 (빈 요청)", "payload": {} }
+  ],
+  "morai_sim_api.simualtor.Simulator/GetAvailableMaps": [
+    { "name": "맵 목록 조회", "payload": {} }
+  ],
+  "morai_sim_api.simualtor.Simulator/GetAvailableObject": [
+    { "name": "차량 모델 목록", "payload": { "vehicle": true, "pedestrian": false, "obstacle": false, "spawn_point": false, "map_object": false } },
+    { "name": "보행자 모델 목록", "payload": { "vehicle": false, "pedestrian": true, "obstacle": false, "spawn_point": false, "map_object": false } }
+  ],
+
+  "morai_sim_api.simulation.Simulation/Start": [
+    {
+      "name": "맵+Ego 지정 시작",
+      "payload": {
+        "map_and_vehicle": { "map_name": "R_KR_PG_K-City", "ego_vehicle_model": "2016_Hyundai_Ioniq" },
+        "ego_setting": { "ego_id": "ego", "label": "ego", "client_key": "tester" },
+        "ego_transform": { "location": { "x": 0.0, "y": 0.0, "z": 0.0 }, "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 } },
+        "mode": { "type": "SYNC_MODE_TYPE_UNSPECIFIED", "tick_period": 0 },
+        "client_key": "tester"
+      }
+    }
+  ],
+  "morai_sim_api.simulation.Simulation/Stop": [
+    { "name": "정지", "payload": { "value": "tester" } }
+  ],
+  "morai_sim_api.simulation.Simulation/SetSynchronousMode": [
+    { "name": "동기 모드 ON (20ms)", "payload": { "type": "SYNC_MODE_TYPE_SYNCHRONOUS", "tick_period": 20 } },
+    { "name": "동기 모드 OFF", "payload": { "type": "SYNC_MODE_TYPE_UNSPECIFIED", "tick_period": 0 } }
+  ],
+  "morai_sim_api.simulation.Simulation/Tick": [
+    { "name": "1 틱 진행", "payload": { "value": 1 } }
+  ],
+
+  "morai_sim_api.actor.Actor/GetAllActorsState": [
+    { "name": "차량만", "payload": { "client_key": "", "vehicle": true, "pedestrian": false, "obstacle": false } },
+    { "name": "전부", "payload": { "client_key": "", "vehicle": true, "pedestrian": true, "obstacle": true } }
+  ],
+  "morai_sim_api.actor.Actor/GetActorState": [
+    { "name": "ego 상태", "payload": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" } }
+  ],
+  "morai_sim_api.actor.Actor/ControlVehicle": [
+    {
+      "name": "속도 제어 30km/h 직진",
+      "payload": {
+        "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" },
+        "long_cmd_type": "LONG_CMD_TYPE_SPEED",
+        "throttle": 0.0, "brake": 0.0, "steer": 0.0,
+        "velocity": 30.0, "acceleration": 0.0, "frame": 0
+      }
+    },
+    {
+      "name": "스로틀 제어 0.3",
+      "payload": {
+        "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" },
+        "long_cmd_type": "LONG_CMD_TYPE_THROTTLE",
+        "throttle": 0.3, "brake": 0.0, "steer": 0.0,
+        "velocity": 0.0, "acceleration": 0.0, "frame": 0
+      }
+    },
+    {
+      "name": "급제동",
+      "payload": {
+        "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" },
+        "long_cmd_type": "LONG_CMD_TYPE_THROTTLE",
+        "throttle": 0.0, "brake": 1.0, "steer": 0.0,
+        "velocity": 0.0, "acceleration": 0.0, "frame": 0
+      }
+    }
+  ],
+  "morai_sim_api.actor.Actor/SpawnVehicle": [
+    {
+      "name": "NPC 1대 생성",
+      "payload": {
+        "spawn_info": {
+          "actor_info": { "id": { "value": "npc_1" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "tester" },
+          "transform": { "location": { "x": 0.0, "y": 0.0, "z": 0.5 }, "rotation": { "x": 0.0, "y": 0.0, "z": 0.0 } },
+          "model_name": "2016_Hyundai_Ioniq",
+          "label": "npc_1",
+          "is_multi_object_one_mode": false,
+          "color": { "r": 255, "g": 255, "b": 255, "a": 255 }
+        },
+        "velocity": 0.0, "pause": false, "multi_ego": true
+      }
+    }
+  ],
+  "morai_sim_api.actor.Actor/DestroyAllActors": [
+    { "name": "전체 제거", "payload": { "value": "tester" } }
+  ],
+  "morai_sim_api.actor.Actor/SetPause": [
+    { "name": "ego 일시정지", "payload": { "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" }, "enable": true } },
+    { "name": "ego 재개", "payload": { "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" }, "enable": false } }
+  ],
+  "morai_sim_api.actor.Actor/SetVehicleGear": [
+    { "name": "D 단", "payload": { "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" }, "gear": "GEAR_MODE_D" } }
+  ],
+  "morai_sim_api.actor.Actor/SetVehicleEgoCruise": [
+    { "name": "링크 속도 추종 ON", "payload": { "actor_info": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" }, "cruise_on": true, "cruise_type": "EGO_CRUISE_TYPE_LINK", "link_speed_ratio": 100, "constant_velocity": 0.0 } }
+  ],
+
+  "morai_sim_api.environment.Environment/SetWeather": [
+    { "name": "맑음", "payload": { "type": "WEATHER_TYPE_SUNNY", "instantly": true } },
+    { "name": "비", "payload": { "type": "WEATHER_TYPE_RAINY", "instantly": true } },
+    { "name": "안개", "payload": { "type": "WEATHER_TYPE_FOGGY", "instantly": true } }
+  ],
+  "morai_sim_api.environment.Environment/SetRoadFriction": [
+    { "name": "마른 노면 (1.0)", "payload": { "value": 1.0 } },
+    { "name": "젖은 노면 (0.4)", "payload": { "value": 0.4 } }
+  ],
+
+  "morai_sim_api.infrastructure.Infrastructure/GetTrafficLightInfo": [
+    { "name": "링크 ID 로 조회", "payload": { "type": "GET_TL_INFO_BY_LINK_ID", "value": "" } },
+    { "name": "신호등 ID 로 조회", "payload": { "type": "GET_TL_INFO_BY_TL_ID", "value": "" } }
+  ],
+
+  "morai_sim_api.map.Map/GetNeighborLink": [
+    { "name": "좌측 링크", "payload": { "type": "NEIGHBORLINK_TYPE_LEFT", "target_link_id": { "value": "" } } },
+    { "name": "다음(To) 링크", "payload": { "type": "NEIGHBORLINK_TYPE_TO", "target_link_id": { "value": "" } } }
+  ],
+
+  "morai_sim_api.sensor.Sensor/GetSensorInfos": [
+    { "name": "ego 센서 목록", "payload": { "id": { "value": "ego" }, "object_type": "OBJECT_TYPE_VEHICLE", "client_key": "" } }
+  ]
+}

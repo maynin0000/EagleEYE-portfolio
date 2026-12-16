@@ -1,0 +1,270 @@
+{
+  "info": {
+    "_postman_id": "71986c0a-d628-45e6-bf49-2574077bc138",
+    "name": "EagleEYE Backend",
+    "description": "관제 백엔드 REST API의 개발용 전체 흐름을 검증합니다. 폴더와 요청은 위에서 아래 순서로 실행하세요.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('JSON 응답이다', function () { pm.response.to.be.json; });",
+          "var body = pm.response.json();",
+          "pm.test('success 표시가 있다', function () { pm.expect(body.success).to.be.a('boolean'); });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "access_token", "value": "" },
+    { "key": "patrol_vehicle_id", "value": "" },
+    { "key": "vehicle_code", "value": "PV_001" },
+    { "key": "route_id", "value": "" },
+    { "key": "session_id", "value": "" },
+    { "key": "event_id", "value": "" },
+    { "key": "start_command_id", "value": "" },
+    { "key": "return_command_id", "value": "" },
+    { "key": "stop_command_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 서버 상태",
+      "item": [
+        {
+          "name": "서버 확인",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "header": [], "url": "{{base_url}}/health" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('서버가 정상이다', () => pm.expect(pm.response.json().data.status).to.eql('ok'));" ] } }]
+        },
+        {
+          "name": "DB 확인",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "header": [], "url": "{{base_url}}/health/db" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('DB가 정상이다', () => pm.expect(pm.response.json().data.status).to.eql('ok'));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "02 인증",
+      "item": [
+        {
+          "name": "로그인하고 JWT 저장",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"login_id\": \"{{login_id}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "var data = pm.response.json().data;",
+            "pm.test('JWT가 발급되었다', () => pm.expect(data.access_token).to.be.a('string').and.not.empty);",
+            "pm.collectionVariables.set('access_token', data.access_token);"
+          ] } }]
+        },
+        {
+          "name": "내 정보 조회",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/auth/me" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('담당자 ID가 있다', () => pm.expect(pm.response.json().data.operator_id).to.be.a('string'));" ] } }]
+        },
+        {
+          "name": "인증 없이 내 정보 조회하면 거절",
+          "request": { "method": "GET", "auth": { "type": "noauth" }, "header": [], "url": "{{base_url}}/api/v1/auth/me" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));", "pm.test('UNAUTHORIZED 오류이다', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "03 차량과 루트",
+      "item": [
+        {
+          "name": "차량 목록에서 첫 차량 저장",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/patrol-vehicles" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "var rows = pm.response.json().data;",
+            "pm.test('차량이 한 대 이상 있다', () => pm.expect(rows.length).to.be.above(0));",
+            "pm.collectionVariables.set('patrol_vehicle_id', rows[0].patrol_vehicle_id);",
+            "pm.collectionVariables.set('vehicle_code', rows[0].vehicle_code);"
+          ] } }]
+        },
+        {
+          "name": "선택한 차량 상세",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/patrol-vehicles/{{patrol_vehicle_id}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('선택한 차량이다', () => pm.expect(pm.response.json().data.patrol_vehicle_id).to.eql(pm.collectionVariables.get('patrol_vehicle_id')));" ] } }]
+        },
+        {
+          "name": "루트 목록에서 첫 루트 저장",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/patrol-routes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "var rows = pm.response.json().data;",
+            "pm.test('루트가 한 개 이상 있다', () => pm.expect(rows.length).to.be.above(0));",
+            "pm.collectionVariables.set('route_id', rows[0].route_id);"
+          ] } }]
+        }
+      ]
+    },
+    {
+      "name": "04 순찰 시작",
+      "item": [
+        {
+          "name": "Mock 차량 연결",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_code\": \"{{vehicle_code}}\"\n}" },
+            "url": "{{base_url}}/api/v1/dev/mock/vehicle/connect"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('차량이 ONLINE이다', () => pm.expect(pm.response.json().data.vehicle.connection_status).to.eql('ONLINE'));" ] } }]
+        },
+        {
+          "name": "순찰 시작 요청",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patrol_vehicle_id\": \"{{patrol_vehicle_id}}\",\n  \"route_id\": \"{{route_id}}\"\n}" },
+            "url": "{{base_url}}/api/v1/patrol-sessions"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "var data = pm.response.json().data;",
+            "pm.collectionVariables.set('session_id', data.session.session_id);",
+            "pm.collectionVariables.set('start_command_id', data.command.command_id);"
+          ] } }]
+        },
+        {
+          "name": "Mock 차량이 시작 명령 완료",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/api/v1/dev/mock/vehicle-commands/{{start_command_id}}/complete"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('명령이 COMPLETED이다', () => pm.expect(pm.response.json().data.command_status).to.eql('COMPLETED'));" ] } }]
+        },
+        {
+          "name": "활성 순찰 조회",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/patrol-sessions/active" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('현재 세션이 RUNNING이다', () => pm.expect(pm.response.json().data.session.session_status).to.eql('RUNNING'));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "05 사건 처리",
+      "item": [
+        {
+          "name": "Mock 대상 차량 생성 시작",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_code\": \"{{vehicle_code}}\"\n}" },
+            "url": "{{base_url}}/api/v1/dev/mock/targets/start"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('대상 차량이 생성되었다', () => pm.expect(pm.response.json().data.targets.length).to.be.above(0));" ] } }]
+        },
+        {
+          "name": "Mock 확정 사건 등록하고 ID 저장",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_code\": \"{{vehicle_code}}\",\n  \"track_id\": \"POSTMAN-TARGET-{{$randomUUID}}\",\n  \"confirmed_score\": 88,\n  \"confirmed_at\": \"{{$isoTimestamp}}\"\n}" },
+            "url": "{{base_url}}/api/v1/dev/mock/anomaly-events"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "var data=pm.response.json().data; pm.collectionVariables.set('event_id', data.event_id);", "pm.test('확정 점수가 88이다', () => pm.expect(data.confirmed_score).to.eql(88));" ] } }]
+        },
+        {
+          "name": "사건 목록 조회",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/anomaly-events?session_id={{session_id}}&status=open&page=0&size=20" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('생성한 사건이 목록에 있다', () => pm.expect(pm.response.json().data.some(x => x.event_id === pm.collectionVariables.get('event_id'))).to.eql(true));" ] } }]
+        },
+        {
+          "name": "사건 상세와 evidence 조회",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/anomaly-events/{{event_id}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('evidence 180개가 있다', () => pm.expect(pm.response.json().data.confirmation_evidence.timeline.length).to.eql(180));" ] } }]
+        },
+        {
+          "name": "사건 철회하고 복귀 명령 저장",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"WITHDRAW\"\n}" },
+            "url": "{{base_url}}/api/v1/anomaly-events/{{event_id}}/decision"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "var data=pm.response.json().data; pm.collectionVariables.set('return_command_id', data.command.command_id);", "pm.test('사건 결과가 WITHDRAWN이다', () => pm.expect(data.event.outcome).to.eql('WITHDRAWN'));" ] } }]
+        },
+        {
+          "name": "Mock 차량이 복귀 명령 완료",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/api/v1/dev/mock/vehicle-commands/{{return_command_id}}/complete"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('명령이 COMPLETED이다', () => pm.expect(pm.response.json().data.command_status).to.eql('COMPLETED'));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "06 순찰 종료",
+      "item": [
+        {
+          "name": "순찰 종료 요청",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"force\": false\n}" },
+            "url": "{{base_url}}/api/v1/patrol-sessions/{{session_id}}/stop"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "var data=pm.response.json().data; pm.collectionVariables.set('stop_command_id', data.command.command_id);" ] } }]
+        },
+        {
+          "name": "Mock 차량이 종료 명령 완료",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/api/v1/dev/mock/vehicle-commands/{{stop_command_id}}/complete"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('명령이 COMPLETED이다', () => pm.expect(pm.response.json().data.command_status).to.eql('COMPLETED'));" ] } }]
+        },
+        {
+          "name": "완료된 세션 상세 확인",
+          "request": { "method": "GET", "header": [], "url": "{{base_url}}/api/v1/patrol-sessions/{{session_id}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('세션이 COMPLETED이다', () => pm.expect(pm.response.json().data.session.session_status).to.eql('COMPLETED'));" ] } }]
+        },
+        {
+          "name": "Mock 대상 생성 중지",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_code\": \"{{vehicle_code}}\"\n}" },
+            "url": "{{base_url}}/api/v1/dev/mock/targets/stop"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('대상 목록이 비었다', () => pm.expect(pm.response.json().data.targets.length).to.eql(0));" ] } }]
+        },
+        {
+          "name": "Mock 차량 연결 해제",
+          "request": {
+            "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"vehicle_code\": \"{{vehicle_code}}\"\n}" },
+            "url": "{{base_url}}/api/v1/dev/mock/vehicle/disconnect"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('차량이 OFFLINE이다', () => pm.expect(pm.response.json().data.vehicle.connection_status).to.eql('OFFLINE'));" ] } }]
+        }
+      ]
+    },
+    {
+      "name": "07 내부 API 예시 (선택 실행)",
+      "description": "실제 AI·로직 서버 연동용입니다. internal_token을 직접 입력한 뒤 개별 실행하세요. Collection Runner의 기본 전체 흐름에는 필요하지 않습니다.",
+      "item": [
+        {
+          "name": "차량 명령 결과 보고",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Internal-Token", "value": "{{internal_token}}", "type": "text" }],
+            "body": { "mode": "raw", "raw": "{\n  \"result\": \"COMPLETED\",\n  \"occurred_at\": \"{{$isoTimestamp}}\",\n  \"reason\": null\n}" },
+            "url": "{{base_url}}/api/v1/internal/vehicle-commands/{{command_id}}/result"
+          }
+        }
+      ]
+    }
+  ]
+}

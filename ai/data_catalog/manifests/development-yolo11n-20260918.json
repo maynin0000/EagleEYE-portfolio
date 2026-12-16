@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "suite_id": "development-yolo11n-20260918",
+  "purpose": "Development validation only; collect a new final test after tuning",
+  "calibration_run_ids": [
+    "S15P21A205-47-collect-suspect-01"
+  ],
+  "minimum_independent_runs": 3,
+  "required_scenarios": [
+    "MAP-STR-01",
+    "MAP-CUR-01",
+    "MAP-ACC-01"
+  ],
+  "runs": [
+    {
+      "run_id": "20260918-163842-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-163842-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-163924-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-163924-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-164003-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-164003-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-164125-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-164125-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-164153-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-164153-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-155827-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-155827-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-155852-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-155852-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-155915-scenario",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-155915-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-160255-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-160255-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-161228-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-161228-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-161445-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-161445-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-161525-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-161525-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "20260918-161741-scenario",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "yolo11n/20260918-161741-scenario/scenario_input.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    }
+  ],
+  "coverage_note": "MAP-ACC-01 missing; do not claim Story 182 full suite completion. Use ai/runs/evaluation-20260918 as data-root."
+}

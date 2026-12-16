@@ -1,0 +1,115 @@
+{
+  "model_version": "tcn-gt-expanded-0.1.0",
+  "status": "experimental expanded GT baseline; not deployed",
+  "source_domain": "gt",
+  "purpose": "original GT feature pipeline retrained on all currently collected candidate-normal runs",
+  "comparison_sensor_version": "tcn-sensor-0.3.0-gateB",
+  "dataset_id": "tcn-gt-expanded-v1",
+  "dataset_manifest": "ai/datasets/tcn-gt-expanded-v1/manifest.json (local, ignored by Git)",
+  "selected_runs": 1898,
+  "usable_runs": 1674,
+  "road_group_count": 37,
+  "feature_order": [
+    "d",
+    "v_long",
+    "v_lat",
+    "a_long",
+    "a_lat",
+    "heading_error",
+    "lane_curvature"
+  ],
+  "units": [
+    "m",
+    "m/s",
+    "m/s",
+    "m/s^2",
+    "m/s^2",
+    "rad",
+    "1/m"
+  ],
+  "sample_hz": 5,
+  "input_shape": [
+    25,
+    7
+  ],
+  "output_shape": [
+    25,
+    6
+  ],
+  "scaler": {
+    "mean": [
+      -0.051045358180999756,
+      15.98405647277832,
+      0.020429475232958794,
+      0.8362520337104797,
+      -0.01434190385043621,
+      0.00802941806614399,
+      0.0006162949139252305
+    ],
+    "scale": [
+      0.3162943720817566,
+      4.412922382354736,
+      0.427905410528183,
+      1.4629398584365845,
+      0.7841600179672241,
+      0.037698954343795776,
+      0.017207810655236244
+    ]
+  },
+  "threshold": 0.9586402177810669,
+  "score_semantics": "standardized six-feature reconstruction MSE; threshold is not an abnormal-driving probability",
+  "weight_location": "ai/weights/tcn-gt-expanded-0.1.0.pt (Git LFS)",
+  "checkpoint_sha256": "cd0aefa64fca2635596d491d7fc4311c2fe07697114667eaf8f1056608647f49",
+  "manifest_sha256": "505970e88cfd4f6af13bc1078dcd46287dabeabb97c72c2ad3bbd24164cc101f",
+  "training_config": {
+    "model": {
+      "timesteps": 25,
+      "hidden": 32,
+      "latent": 16,
+      "kernel_size": 3,
+      "dilations": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "dropout": 0.1
+    },
+    "epochs": 300,
+    "batch_size": 64,
+    "patience": 20,
+    "learning_rate": 0.001,
+    "behavior_weight": 0.0,
+    "quantile": 0.99,
+    "seed": 42,
+    "threads": 1
+  },
+  "parameters": 28795,
+  "split_windows": {
+    "train": 7987,
+    "validation": 1965,
+    "test": 1867
+  },
+  "validation_mean_baseline_mse": 0.8080136179924011,
+  "validation_model_mse": 0.10524655133485794,
+  "calibration_is_in_sample": true,
+  "behavior_trained": false,
+  "evaluation": {
+    "threshold": 0.9586402177810669,
+    "test_windows": 1867,
+    "test_runs": 250,
+    "window_false_positive_rate": 0.006963042313872523,
+    "any_window_run_false_positive_rate": 0.044,
+    "persistent_eligible_runs": 170,
+    "persistent_run_false_positive_rate": 0.0,
+    "anomaly_recall": null,
+    "detection_delay": null
+  },
+  "limitations": [
+    "Simulator GT required at inference; cannot run as a sensor-only production model",
+    "GT and sensor preprocessing produce different window populations; aggregate metrics are not directly comparable",
+    "TURN test has 58 windows and no persistent-eligible runs",
+    "No abnormal recall or detection delay measured",
+    "Local dataset is not versioned; preserve run catalog and manifest for reproduction"
+  ]
+}

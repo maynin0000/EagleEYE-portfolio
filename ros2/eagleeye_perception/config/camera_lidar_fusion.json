@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "camera": {
+    "sensor_id": 4,
+    "width": 640,
+    "height": 480,
+    "fx": 320.0,
+    "fy": 320.0,
+    "cx": 320.0,
+    "cy": 240.0,
+    "pose_flu": {
+      "x": 1.76,
+      "y": 0.0,
+      "z": 1.08,
+      "roll_deg": 0.0,
+      "pitch_deg": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "lidar3d": {
+    "sensor_id": 1,
+    "pose_flu": {
+      "x": 0.81,
+      "y": 0.0,
+      "z": 1.62,
+      "roll_deg": 0.0,
+      "pitch_deg": 0.0,
+      "yaw_deg": 0.0
+    }
+  },
+  "synchronization": {
+    "camera_max_age_ms": 120.0,
+    "pose_max_age_ms": 250.0,
+    "lidar_history_frames": 12,
+    "camera_history_frames": 32,
+    "pose_history_frames": 128
+  },
+  "clock_validation": {
+    "maximum_wall_offset_seconds": 300.0
+  }
+}

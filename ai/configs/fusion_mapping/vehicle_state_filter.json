@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "filter_config_version": "morai-state-filter-v1.0.0",
+  "active_model": "CA",
+  "selection_evidence": {
+    "dataset_id": "sample_data",
+    "split_id": "sample_data-center-v1",
+    "selection_rule": "lowest calibration position MAE + speed MAE",
+    "calibration_ca_position_mae_m": 0.15241746444152715,
+    "calibration_ca_speed_mae_mps": 0.24810203692201185,
+    "validation_ca_position_mae_m": 0.1827099168939006,
+    "validation_ca_speed_mae_mps": 0.4095471570261768
+  },
+  "measurement_noise": {
+    "fallback_position_std_m": 0.5,
+    "position_std_floor_m": 0.05,
+    "position_std_ceiling_m": 1.5,
+    "reference_point_count": 100,
+    "sparse_point_weight": 0.25,
+    "range_spread_weight": 0.5,
+    "low_confidence_weight": 0.75
+  },
+  "constant_velocity": {
+    "process_noise_std": 12.0,
+    "max_prediction_gap_seconds": 0.4,
+    "min_initialization_dt_seconds": 0.05,
+    "max_initialization_dt_seconds": 0.6,
+    "max_initial_speed_mps": 60.0,
+    "innovation_gate_threshold": 9.21
+  },
+  "constant_acceleration": {
+    "process_noise_std": 20.0,
+    "max_prediction_gap_seconds": 0.4,
+    "min_initialization_dt_seconds": 0.05,
+    "max_initialization_dt_seconds": 0.6,
+    "max_initial_speed_mps": 60.0,
+    "innovation_gate_threshold": 9.21
+  }
+}

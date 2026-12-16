@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_morai_io</name>
+  <version>0.1.0</version>
+  <description>MORAI 전송 경계 — MORAI 메시지(morai_ros2_msgs)와 gRPC 를 아는 유일한 패키지. 제어권 인수·반납 · 주행 명령 송신 · 참값 정규화 · 주행 검증 기록기.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <depend>rclpy</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <!-- 제어 명령(ControlCmd)을 받고, 참값을 인지 결과와 같은 타입(TrackedObjectArray)으로 낸다. -->
+  <depend>eagleeye_msgs</depend>
+  <!-- MORAI 메시지를 import 하는 패키지는 이것 하나다(명세 03 §2.4-(7) · 요구사항 SIM-21). -->
+  <depend>morai_ros2_msgs</depend>
+  <!-- DDS 번호(dds_env)와 주행 기록기의 순찰 경로(route · odometry)를 공용 패키지에서 가져온다.
+       기록기는 제어 노드와 같은 코드로 경로를 만들어야 횡오차를 같은 선에 대 본다. 제어 패키지는 의존하지 않는다. -->
+  <exec_depend>eagleeye_common</exec_depend>
+  <!-- gRPC(grpcio · protobuf)는 rosdep 키가 없어 pip 으로 깐다(README). -->
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_bringup</name>
+  <version>0.1.0</version>
+  <description>순찰 통합 실행 — perception · common · patrol 프로파일 launch(명세 §3.3-(2))와 실행 스크립트(DDS 환경 · 사전 점검). 노드 정의는 각 패키지 launch 에 있고 여기서는 조합만 한다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>eagleeye_common</exec_depend>
+  <exec_depend>eagleeye_perception</exec_depend>
+  <exec_depend>eagleeye_morai_io</exec_depend>
+  <exec_depend>eagleeye_decision</exec_depend>
+  <exec_depend>eagleeye_control</exec_depend>
+  <exec_depend>eagleeye_comm</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

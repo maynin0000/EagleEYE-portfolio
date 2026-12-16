@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "batch_id": "20260921-165847-batch-lane_relative",
+  "purpose": "development_only_not_independent_test",
+  "minimum_common_s": 15.0,
+  "run_count": 11,
+  "capture_quality_pass_count": 11,
+  "runs": [
+    {
+      "run_id": "20260921-165856-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 48.330128,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-165959-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 57.474304,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170112-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 62.227945,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170228-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 67.346982,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170349-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 40.902473,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170443-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 46.797035,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170545-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 41.503078,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170639-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 69.50265,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170801-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 53.441315,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-170907-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 104.509127,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    },
+    {
+      "run_id": "20260921-171103-scenario",
+      "purpose": "development",
+      "gt_object_ids": [
+        "suspect",
+        "npc_1"
+      ],
+      "capture_quality_passed": true,
+      "common_interval_s": 105.683121,
+      "failed_checks": [],
+      "identity_evaluation_status": "pending_sensor_estimates_and_manual_visibility"
+    }
+  ]
+}

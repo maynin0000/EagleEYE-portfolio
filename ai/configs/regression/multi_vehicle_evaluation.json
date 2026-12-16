@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evaluation_config_version": "morai-multi-vehicle-evaluation-v1.0.0",
+  "max_assignment_distance_m": 5.0,
+  "max_timestamp_delta_ms": 150.0,
+  "max_interpolation_span_ms": 300.0,
+  "short_gap_max_s": 3.0,
+  "association_basis": "Evaluation-only one-to-one matching by GT map position. GT IDs and positions are never runtime fusion inputs.",
+  "notes": {
+    "observable_mapping_rate": "Measured only when visibility annotations are present in the scenario input.",
+    "occlusion_recovery": "Measured only for annotated invisible intervals; short_gap_recovery remains a separate diagnostic.",
+    "gates": "This config fixes measurement semantics only. Final pass gates remain in scenario_regression.json."
+  }
+}

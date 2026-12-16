@@ -1,0 +1,29 @@
+:root {
+  font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', Inter, system-ui, sans-serif;
+  color: #172b3d;
+  background: #f3f6fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+}
+button,
+input {
+  font-family: inherit;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(51, 191, 230, 0.4);
+  outline-offset: 2px;
+}

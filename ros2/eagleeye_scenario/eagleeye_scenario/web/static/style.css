@@ -1,0 +1,394 @@
+:root {
+  --bg: #12151a;
+  --panel: #191d24;
+  --panel2: #1f242c;
+  --line: #2b323c;
+  --text: #dfe4ea;
+  --dim: #8b95a3;
+  --accent: #4da3ff;
+  --ok: #49c17a;
+  --warn: #e0a33a;
+  --bad: #e2615a;
+  --suspect: #e2615a;
+  --patrol: #4da3ff;
+  /* 아직 시작하지 않은 것 — 대량 수집 미리보기의 경로. `app.js:PREVIEW_COLOR` */
+  --preview: #b58cf0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.dim { color: var(--dim); }
+.grow { flex: 1; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.pill.ok { color: var(--ok); border-color: var(--ok); }
+.pill.run { color: var(--accent); border-color: var(--accent); }
+.pill.bad { color: var(--bad); border-color: var(--bad); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  min-height: 0;
+}
+
+/* ── 지도 ── */
+#mapPane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+  /* 모드가 여덟 개라 좁은 창에서는 넘친다. 버튼 글자를 두 줄로 꺾지 말고 줄을 바꾼다. */
+  flex-wrap: wrap;
+}
+.toolbar button { white-space: nowrap; }
+.modes { display: flex; gap: 4px; flex-wrap: wrap; }
+.modes .mode {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--dim);
+}
+.modes .mode.on { background: var(--accent); border-color: var(--accent); color: #0b0f14; }
+
+#canvasWrap { position: relative; flex: 1; min-height: 0; }
+#map { width: 100%; height: 100%; display: block; cursor: crosshair; }
+#map.panning { cursor: grabbing; }
+#coord {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 12px;
+  color: var(--dim);
+  background: rgba(18, 21, 26, .8);
+  padding: 3px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.strip {
+  padding: 7px 12px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  flex: 0 0 auto;
+}
+
+/* ── 오른쪽 ── */
+#side {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+/* 제목이 곧 접기 손잡이다. 카드가 열 개라 다 펴 두면 오른쪽 패널이 계속
+   스크롤된다 — 지금 쓰는 카드만 펴 두고 나머지는 접는다. */
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.card h2:hover { color: var(--text); }
+.card h2:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+/* 화살표가 지금 상태다. 접히면 오른쪽을 가리킨다. */
+.card h2::before {
+  content: '▾';
+  font-size: 10px;
+  line-height: 1;
+  color: var(--dim);
+  transition: transform .12s ease;
+}
+.card.folded h2 { margin-bottom: 0; }
+.card.folded h2::before { transform: rotate(-90deg); }
+/* 제목만 남기고 나머지를 감춘다. 카드 안의 구조를 건드리지 않는 방법이다. */
+.card.folded > :not(h2) { display: none; }
+
+/* 알림이 있다는 표. **접기가 알림을 삼키지 않게 하는 장치다** — 접힌 채로도
+   볼 것이 있다는 것은 보이고, 펴는 것은 사람이 정한다 (`app.js:refreshNoteMarks`).
+   글자가 아니라 점인 까닭은 제목 줄이 밀리면 카드 높이가 들쭉날쭉해지기 때문이다. */
+.card.has-note h2::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bad);
+  box-shadow: 0 0 0 3px rgba(226, 97, 90, .18);
+  flex: 0 0 auto;
+}
+/* 확인을 기다리는 것은 경고가 아니라 **누군가 답해야 하는 것**이다
+   (`.confirm` — 대량 수집 시작 전 확인 상자). 색을 달리해 급한 정도를 가른다. */
+.card.note-ask h2::after {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(77, 163, 255, .18);
+}
+/* 펴 두면 알림 자체가 바로 아래 보인다. 점은 남기되 눈에 덜 띄게 둔다. */
+.card.has-note:not(.folded) h2::after { opacity: .55; }
+
+.row { display: flex; gap: 8px; align-items: center; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.row2.two { grid-template-columns: 1fr 2fr; }
+.row + .field, .field + .field, .row2 + .doc { margin-top: 10px; }
+
+.field { display: block; }
+.field > span { display: block; font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+.field b { color: var(--text); }
+
+input, select, button {
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  padding: 6px 9px;
+}
+input[type="range"] { padding: 0; width: 100%; accent-color: var(--accent); }
+input[type="text"], input[type="number"], select { width: 100%; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--ok); border-color: var(--ok); color: #0b0f14; font-weight: 600; flex: 1; }
+button.danger { background: var(--panel); border-color: var(--bad); color: var(--bad); flex: 1; }
+button.ghost { background: transparent; color: var(--dim); }
+
+.doc { margin: 8px 0 0; font-size: 12px; color: var(--dim); line-height: 1.45; }
+/* 설명문 안에서 실측으로 확인된 위험 구간을 짚을 때. 값 자체를 막지는 않는다 */
+.doc .warn { color: var(--warn); }
+.note {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: rgba(226, 97, 90, .12);
+  border: 1px solid var(--bad);
+  color: #f0a9a4;
+  white-space: pre-wrap;
+}
+
+/* ── 시작 전 확인 ──
+   경고(.note)가 아니다. 대부분은 "이대로 괜찮다" 를 확인하고 지나가는
+   자리라 붉게 칠하지 않는다. 눈에 띄어야 하는 것은 미달 횟수 한 줄이고,
+   그것만 .confirm .warn 으로 짚는다. */
+.confirm {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--panel2);
+  border: 1px solid var(--accent);
+  font-size: 12px;
+}
+.confirm h3 { margin: 0 0 6px; font-size: 13px; }
+.confirm .line { margin: 2px 0; color: var(--dim); }
+.confirm .line b { color: var(--text); }
+.confirm .warn { color: var(--warn); }
+.confirm .bad { color: var(--bad); }
+/* run 목록은 규모만큼 길어진다(최대 100행). 목록만 스크롤시켜 요약과
+   `이대로 수집 시작` 이 늘 보이게 둔다 — 시작 버튼을 보려고 100행을 지나
+   내려가야 하면 안 된다. 스크롤바 자리만큼 오른쪽을 띄운다. */
+.confirm .rows {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+  max-height: 40vh; overflow-y: auto; padding-right: 4px;
+}
+.confirm .rows::-webkit-scrollbar { width: 8px; }
+.confirm .rows::-webkit-scrollbar-thumb {
+  background: var(--line); border-radius: 4px;
+}
+/* 행이 줄어들지 않게 한다. flex 컨테이너에서 스크롤할 때 눌리는 것을 막는다. */
+.confirm .rows .run-row { flex: 0 0 auto; }
+
+/* ── 구간 목록 ── */
+.zones { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+/* 추적 카드 — 한 줄에 하나씩. 일치 · 어긋남은 색으로도 보인다. */
+.tlines { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.tlines .dim { color: var(--dim); }
+.tlines .ok { color: var(--ok); }
+.tlines .warn { color: var(--warn); }
+.tlines .bad { color: var(--bad); }
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.zone.active { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+.zone.off { border-color: var(--bad); }
+.zone .x {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--dim);
+  padding: 0 4px;
+}
+.zone .x:hover { color: var(--bad); }
+/* NPC 목록의 차 색. 지도 마커와 같은 색이라 목록과 지도가 눈으로 이어진다. */
+.zone .swatch {
+  display: inline-block;
+  width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 4px;
+  border: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+/* ── 신호등 ── */
+/* 카드 안의 작은 구획. 신호등 카드가 수동 조작과 계획으로 나뉜다. */
+.card h3 {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+/* 체크 한 줄. `.field` 는 값을 넣는 칸이고 이쪽은 켜고 끄는 것이다. */
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.check input { margin: 2px 0 0; flex: 0 0 auto; }
+.check span { font-size: 12px; color: var(--dim); line-height: 1.45; }
+.check b { color: var(--text); }
+
+.sigbtns { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.sigbtns button { font-size: 12px; padding: 4px 8px; }
+/* 지금 걸려 있는 색. 버튼 자체를 그 색으로 물들여 한눈에 보이게 한다. */
+.sigbtns button.held { border-color: var(--accent); color: var(--accent); }
+.zone .sig-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1px solid var(--line); flex: 0 0 auto;
+}
+
+/* ── 프리셋 ── */
+.presets { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.preset button { border: none; background: none; padding: 1px 5px; color: var(--dim); }
+.preset button:hover { color: var(--accent); }
+
+/* ── 로그 ── */
+.log {
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.log div { display: flex; gap: 8px; }
+.log .t { color: #5c6672; flex: 0 0 auto; }
+.log .ok { color: var(--ok); }
+.log .error { color: var(--bad); }
+.log .warn { color: var(--warn); }
+.log .info { color: var(--text); }
+.log .send { color: var(--accent); }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  #side { border-left: none; border-top: 1px solid var(--line); }
+}
+
+/* ── 대량 수집 ─────────────────────────────────────────── */
+.factors { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.factor {
+  display: grid;
+  grid-template-columns: 96px 64px 1fr;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.factor > .name { color: var(--dim); }
+.factor.fixed > .name { color: var(--text); }
+.factor .vals { display: flex; gap: 4px; align-items: center; min-width: 0; }
+.factor select, .factor input { padding: 3px 5px; font-size: 12px; }
+.factor .tilde { color: var(--dim); }
+.factor .note-inline { color: var(--dim); }
+.run-row {
+  display: flex; gap: 6px; align-items: center;
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px;
+  font-size: 12px;
+}
+.run-row.ok { border-color: var(--ok); }
+.run-row.fail { border-color: var(--bad); }
+.run-row .idx { color: var(--dim); min-width: 42px; }
+/* 미리보기의 run 은 눌러서 지도에 올릴 수 있다. 고른 것은 지도에 그린 색과
+   같은 색으로 짚는다 — 목록과 지도가 같은 run 을 가리키는 것이 보여야 한다. */
+.run-row.pick { cursor: pointer; }
+.run-row.pick:hover { border-color: var(--preview); }
+.run-row.sel { border-color: var(--preview); background: var(--panel2); }
+.run-row.sel .idx { color: var(--preview); }
+
+/* PATROL 순찰 루트 초안 (S15P21A205-136). 경고(.note)가 아니라 지금 짠 코스의 요약이다. */
+.draft {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px dashed var(--line);
+  line-height: 1.5;
+}
+.draft b { color: var(--text); }
+.draft .warn { color: var(--warn); }
+.row2.two > .field + .field { margin-top: 0; }   /* 나란한 칸이라 위 여백이 칸 높이를 어긋낸다 */
+#patrolCard .row2 + .row { margin-top: 8px; }
+#patrolFile { word-break: break-all; }           /* 긴 경로가 옆 패널을 가로로 밀어낸다 */
+#patrolAskText { margin: 0 0 8px; white-space: pre-wrap; }
+.zone.pick { cursor: pointer; }
+.zone.pick:hover { border-color: var(--accent); }

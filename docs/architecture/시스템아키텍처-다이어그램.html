@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EagleEye 통합 아키텍처 — Ego #2 + TrajectoryTracking(UDP) 확정, 인지·AI 노드 PC-C 분리 기준의 전체 시스템 구성도">
+<style>*{box-sizing:border-box}html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>EagleEye 통합 아키텍처</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+<style>
+  :root {
+    --paper:    #F5F4F0;
+    --surface:  #FFFFFF;
+    --surface-2:#EDEBE4;
+    --line:     #DDDACF;
+    --line-2:   #B9B5A7;
+    --text:     #16171A;
+    --muted:    #6B6860;
+    --ochre:    #9A6B22;
+    --ochre-w:  #F2E8D4;
+    --brick:    #96291F;
+    --pine:     #2C6349;
+    --f-sans: "IBM Plex Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:    #131312;
+      --surface:  #1B1B19;
+      --surface-2:#232320;
+      --line:     #33322D;
+      --line-2:   #55534B;
+      --text:     #E9E7E0;
+      --muted:    #9C978A;
+      --ochre:    #D2A052;
+      --ochre-w:  #2C2517;
+      --brick:    #E0857A;
+      --pine:     #7FBFA0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:    #131312;
+    --surface:  #1B1B19;
+    --surface-2:#232320;
+    --line:     #33322D;
+    --line-2:   #55534B;
+    --text:     #E9E7E0;
+    --muted:    #9C978A;
+    --ochre:    #D2A052;
+    --ochre-w:  #2C2517;
+    --brick:    #E0857A;
+    --pine:     #7FBFA0;
+    color-scheme: dark;
+  }
+  :root { --sig-udp: var(--text); --sig-ros: var(--ochre); --sig-net: var(--line-2); }
+
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--text); font-family: var(--f-sans); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px 88px; }
+
+  .mast { padding: 60px 0 24px; }
+  .eyebrow { font-family: var(--f-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ochre); margin: 0 0 16px; }
+  h1 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 600; line-height: 1.2; letter-spacing: -.022em; margin: 0 0 14px; text-wrap: balance; }
+  .dek { font-size: 17px; line-height: 1.62; color: var(--muted); max-width: 70ch; margin: 0; font-weight: 300; }
+  .dek b { color: var(--text); font-weight: 500; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 20; background: var(--paper);
+    padding: 16px 0 14px; border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px;
+  }
+  .grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .grp > .cap { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  button.pf {
+    font-family: var(--f-mono); font-size: 12px; font-weight: 500; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line-2); padding: 6px 13px; cursor: pointer; line-height: 1.5;
+  }
+  button.pf:hover { border-color: var(--ochre); }
+  button.pf[aria-pressed="true"] { background: var(--text); color: var(--paper); border-color: var(--text); }
+  .lg { display: inline-flex; align-items: center; gap: 9px; font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+  .lg i { display: block; width: 30px; height: 0; }
+  .lg.udp i { border-top: 2px solid var(--sig-udp); }
+  .lg.ros i { border-top: 2px dashed var(--sig-ros); }
+  .lg.net i { border-top: 2px dotted var(--line-2); }
+
+  /* ---------- topology ---------- */
+  .topo-wrap { overflow-x: auto; margin: 34px 0 8px; padding-bottom: 6px; }
+  svg.topo { display: block; width: 100%; min-width: 900px; height: auto; }
+  svg.topo .box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1; }
+  svg.topo .box.accent { fill: var(--ochre-w); stroke: var(--ochre); stroke-width: 1.5; }
+  svg.topo .box.dash { stroke-dasharray: 5 4; }
+  svg.topo .zn { font-family: var(--f-mono); font-size: 10px; letter-spacing: .1em; fill: var(--muted); text-transform: uppercase; }
+  svg.topo .nm { font-family: var(--f-sans); font-size: 15px; font-weight: 600; fill: var(--text); }
+  svg.topo .sb { font-family: var(--f-mono); font-size: 10.5px; fill: var(--muted); }
+  svg.topo .el { font-family: var(--f-mono); font-size: 10.5px; fill: var(--text); }
+  svg.topo .es { font-family: var(--f-mono); font-size: 9.5px; fill: var(--muted); }
+  svg.topo path.w { fill: none; }
+  svg.topo .ros path.w { stroke: var(--sig-ros); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  svg.topo .udp path.w { stroke: var(--sig-udp); stroke-width: 2.5; }
+  svg.topo .net path.w { stroke: var(--sig-net); stroke-width: 1.5; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  svg.topo .udp .el { font-weight: 600; }
+  #ah-ros path { fill: var(--sig-ros); }
+  #ah-udp path { fill: var(--sig-udp); }
+  #ah-net path { fill: var(--sig-net); }
+
+  /* ---------- inventory cards ---------- */
+  .inv { display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr)); gap: 22px; align-items: start; margin-top: 34px; }
+  .zlabel { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; line-height: 1.55; }
+  .card { border: 1px solid var(--line-2); background: var(--surface); }
+  .card.dash { border-style: dashed; }
+  .card > header { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+  .card h2 { font-size: 16px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+  .card header small { display: block; font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); line-height: 1.6; }
+  .nodes { padding: 8px 0; }
+  .n { padding: 9px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+  .n + .n { border-top: 1px dotted var(--line); }
+  .n .t { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .n .t code { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; background: none; padding: 0; }
+  .n .d { grid-column: 1 / -1; font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); line-height: 1.62; }
+  .badge { font-family: var(--f-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .06em; border: 1px solid var(--line-2); color: var(--muted); padding: 1px 5px; line-height: 1.6; white-space: nowrap; }
+  .badge.a { color: var(--pine); border-color: var(--pine); }
+  .badge.b { color: var(--ochre); border-color: var(--ochre); }
+  .badge.rec { color: var(--brick); border-color: var(--brick); }
+  .n.boundary { background: var(--ochre-w); border-left: 3px solid var(--ochre); }
+  .n.boundary .t { font-weight: 600; }
+  .n.boundary .d { color: var(--ochre); }
+  .n.rec { border-left: 3px dashed var(--brick); }
+  .grpname { font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 12px 16px 4px; border-top: 1px solid var(--line); margin-top: 6px; }
+  .nodes > .grpname:first-child { border-top: 0; margin-top: 0; padding-top: 2px; }
+  .card .foot { padding: 10px 16px; border-top: 1px solid var(--line); background: var(--surface-2); font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+
+  [data-scope] { transition: opacity .18s ease; }
+  .stage[data-profile="a"] [data-scope="b"],
+  .stage[data-profile="b"] [data-scope="a"],
+  .stage[data-profile="common"] [data-scope="a"],
+  .stage[data-profile="common"] [data-scope="b"] { opacity: .15; }
+  .stage[data-profile="a"] .card [data-scope="b"],
+  .stage[data-profile="b"] .card [data-scope="a"],
+  .stage[data-profile="common"] .card [data-scope="a"],
+  .stage[data-profile="common"] .card [data-scope="b"] { filter: grayscale(1); }
+  @media (prefers-reduced-motion: reduce) { [data-scope] { transition: none; } }
+
+  /* ---------- notes ---------- */
+  .notes { margin-top: 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(292px, 1fr)); gap: 26px 34px; border-top: 1px solid var(--line); padding-top: 34px; }
+  .note h3 { font-size: 15.5px; font-weight: 600; margin: 0 0 8px; }
+  .note p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.68; }
+  .note p:last-child { margin: 0; }
+  .note code { font-family: var(--f-mono); font-size: .87em; background: var(--surface-2); padding: .1em .3em; }
+  .note b { font-weight: 600; }
+  .note .k { font-family: var(--f-mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ochre); display: block; margin-bottom: 7px; }
+  .note.gate { border-left: 3px solid var(--brick); padding-left: 18px; }
+  .note.gate .k { color: var(--brick); }
+  .note.keep { border-left: 3px solid var(--pine); padding-left: 18px; }
+  .note.keep .k { color: var(--pine); }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); font-family: var(--f-mono); font-size: 11px; color: var(--muted); line-height: 1.9; }
+  :focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+  @media (max-width: 560px) { .wrap { padding: 0 16px 72px; } .bar { gap: 10px 18px; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="mast">
+    <p class="eyebrow">EagleEye · 통합 아키텍처 v0.8 초안</p>
+    <h1>3대 분리 · 하나의 ROS 2 그래프 · UDP는 한 줄</h1>
+    <p class="dek">이상주행 차량은 <b>Ego #2 + TrajectoryTrackingCmd(UDP)</b>로 확정. 인지·AI 노드는 <b>PC-C</b>로 분리하여 <code>ROS_DOMAIN_ID=205</code> 멀티머신으로 붙인다. 전송 방식의 차이는 <b>eagleeye_morai_io</b> 한 곳에만 있고, 시나리오 전환은 launch 프로파일로 한다.</p>
+  </header>
+
+  <div class="bar">
+    <div class="grp">
+      <span class="cap">프로파일</span>
+      <button class="pf" data-p="all" aria-pressed="true">전체</button>
+      <button class="pf" data-p="common" aria-pressed="false">공통</button>
+      <button class="pf" data-p="a" aria-pressed="false">A · 데이터셋</button>
+      <button class="pf" data-p="b" aria-pressed="false">B · 순찰</button>
+    </div>
+    <div class="grp">
+      <span class="cap">전송</span>
+      <span class="lg udp"><i></i>UDP</span>
+      <span class="lg ros"><i></i>ROS 2 · DDS</span>
+      <span class="lg net"><i></i>HTTP · WSS · 배치</span>
+    </div>
+  </div>
+
+  <div class="stage" data-profile="all">
+
+    <div class="topo-wrap">
+      <svg class="topo" viewBox="0 0 1160 400" role="img" aria-label="PC-A 시뮬레이터, PC-B 로직, PC-C 인지, AWS 관제, GPU 학습 서버 사이의 통신 토폴로지">
+        <defs>
+          <marker id="ah-ros" viewBox="0 0 9 9" refX="9" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L9,4.5 L0,9 z"/></marker>
+          <marker id="ah-udp" viewBox="0 0 9 9" refX="9" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L9,4.5 L0,9 z"/></marker>
+          <marker id="ah-net" viewBox="0 0 9 9" refX="9" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L9,4.5 L0,9 z"/></marker>
+        </defs>
+
+        <!-- boxes -->
+        <g>
+          <text class="zn" x="20" y="20">PC-A · 노트북 #1 · Windows</text>
+          <rect class="box" x="20" y="30" width="250" height="100" rx="0"></rect>
+          <text class="nm" x="36" y="60">MORAI SIM 26.R1.H3</text>
+          <text class="sb" x="36" y="82">Ego #1 순찰차 · Ego #2 이상주행</text>
+          <text class="sb" x="36" y="100">배경 NPC · 센서 4종</text>
+          <text class="sb" x="36" y="118">RTX 4070 8GB — 시뮬 전용</text>
+        </g>
+        <g>
+          <text class="zn" x="470" y="20">PC-B · 노트북 #2 · Ubuntu 22.04</text>
+          <rect class="box accent" x="470" y="30" width="250" height="100"></rect>
+          <text class="nm" x="486" y="60">로직 · 오케스트레이션</text>
+          <text class="sb" x="486" y="82">morai_io · scenario · decision</text>
+          <text class="sb" x="486" y="100">control · comm · dataset · runner</text>
+          <text class="sb" x="486" y="118">전송 경계는 여기에만 있다</text>
+        </g>
+        <g>
+          <text class="zn" x="900" y="20">AWS EC2 1대</text>
+          <rect class="box" x="900" y="30" width="240" height="100"></rect>
+          <text class="nm" x="916" y="60">관제 · 웹 · DB</text>
+          <text class="sb" x="916" y="82">FastAPI + WebSocket</text>
+          <text class="sb" x="916" y="100">PostgreSQL 16 · React 18</text>
+          <text class="sb" x="916" y="118">S3 — 증거 클립</text>
+        </g>
+        <g>
+          <text class="zn" x="20" y="258">PC-C · 노트북 #3 · Ubuntu 22.04 · GPU 필수</text>
+          <rect class="box" x="20" y="268" width="250" height="100"></rect>
+          <text class="nm" x="36" y="298">인지 · AI 추론</text>
+          <text class="sb" x="36" y="320">perception — YOLOv8 · ByteTrack</text>
+          <text class="sb" x="36" y="338">anomaly — AI 추론</text>
+          <text class="sb" x="36" y="356">센서 토픽을 직접 구독한다</text>
+        </g>
+        <g data-scope="a">
+          <text class="zn" x="900" y="258">학습 GPU 서버</text>
+          <rect class="box dash" x="900" y="268" width="240" height="100"></rect>
+          <text class="nm" x="916" y="298">데이터 레이크 · 학습</text>
+          <text class="sb" x="916" y="320">원본 보관 ~330 GB / 300회</text>
+          <text class="sb" x="916" y="338">모델 학습 — 인지 · L3</text>
+          <text class="sb" x="916" y="356">S3 부재 · 원본의 종착지</text>
+        </g>
+
+        <!-- A -> B : 참값 -->
+        <g class="ros" data-scope="common">
+          <text class="el" x="370" y="46" text-anchor="middle">ego_vehicle_status ×2</text>
+          <text class="es" x="370" y="58" text-anchor="middle">object_status · 30 Hz · RELIABLE</text>
+          <path class="w" d="M270,68 H462" marker-end="url(#ah-ros)"></path>
+        </g>
+        <!-- B -> A : UDP -->
+        <g class="udp" data-scope="common">
+          <text class="el" x="370" y="90" text-anchor="middle">TrajectoryTrackingCmd</text>
+          <text class="es" x="370" y="102" text-anchor="middle">Ego #2 · 유일한 비-ROS 경로</text>
+          <path class="w" d="M470,112 H278" marker-end="url(#ah-udp)"></path>
+        </g>
+        <!-- B -> A : 제어 -->
+        <g class="ros" data-scope="b">
+          <text class="el" x="370" y="134" text-anchor="middle">ctrl_cmd_0 · lamps</text>
+          <text class="es" x="370" y="146" text-anchor="middle">순찰차 제어 · 30 Hz</text>
+          <path class="w" d="M470,156 H278" marker-end="url(#ah-ros)"></path>
+        </g>
+        <!-- B -> A : scenario -->
+        <g class="ros" data-scope="common">
+          <text class="es" x="370" y="178" text-anchor="middle">scenario_load · run 시작 시 1회</text>
+          <path class="w" d="M470,188 H278" marker-end="url(#ah-ros)"></path>
+        </g>
+
+        <!-- A -> C : 센서 -->
+        <g class="ros" data-scope="common">
+          <path class="w" d="M120,130 V260" marker-end="url(#ah-ros)"></path>
+          <text class="el" x="134" y="188">센서 토픽</text>
+          <text class="es" x="134" y="202">camera · lidar · imu · gps</text>
+          <text class="es" x="134" y="216">BEST_EFFORT · depth 1</text>
+          <text class="es" x="134" y="230">morai_io를 거치지 않는다</text>
+        </g>
+
+        <!-- C -> B : 인지 결과 -->
+        <g class="ros" data-scope="common">
+          <path class="w" d="M270,330 H600 V138" marker-end="url(#ah-ros)"></path>
+          <text class="el" x="292" y="298">perception/tracks · lane · ai/anomaly</text>
+          <text class="es" x="292" y="311">상태 수 KB/s · RELIABLE</text>
+          <text class="es" x="292" y="323">perception/frame — 압축 영상 10 Hz</text>
+        </g>
+
+        <!-- B <-> Cloud -->
+        <g class="net" data-scope="b">
+          <text class="el" x="810" y="52" text-anchor="middle">WSS · HTTPS</text>
+          <text class="es" x="810" y="64" text-anchor="middle">이벤트 · 위치 · 지시</text>
+          <path class="w" d="M728,74 H892" marker-end="url(#ah-net)"></path>
+          <path class="w" d="M892,88 H728" marker-end="url(#ah-net)"></path>
+        </g>
+        <g class="net" data-scope="a">
+          <text class="el" x="810" y="112" text-anchor="middle">REST</text>
+          <text class="es" x="810" y="124" text-anchor="middle">결과 업로드 · 큐 폴링</text>
+          <path class="w" d="M728,134 H892" marker-end="url(#ah-net)"></path>
+          <path class="w" d="M892,148 H728" marker-end="url(#ah-net)"></path>
+        </g>
+
+        <!-- B -> GPU : rsync -->
+        <g class="net" data-scope="a">
+          <path class="w" d="M666,138 V330 H892" marker-end="url(#ah-net)"></path>
+          <text class="el" x="700" y="310">원본 배치 rsync</text>
+          <text class="es" x="700" y="324">run 종료 후 · 멱등 sha256</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="inv">
+
+      <div>
+        <p class="zlabel">PC-A · 노트북 #1<br>Windows · RTX 4070 8 GB</p>
+        <div class="card">
+          <header><h2>MORAI SIM: Drive</h2><small>26.R1.H3 · 시뮬레이터 단독</small></header>
+          <div class="nodes">
+            <div class="n" data-scope="common">
+              <span class="t">Ego #1 — 순찰차</span><span class="badge">공통</span>
+              <span class="d">automode · 센서 4종 부착 · <code>ctrl_cmd_0</code> 수신</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t">Ego #2 — 이상주행 차량</span><span class="badge">공통</span>
+              <span class="d">TrajectoryTracking 추종 · 물리 엔진 지배<br>GT에 <code>type = -1</code>로 노출</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t">배경 NPC · 보행자</span><span class="badge">공통</span>
+              <span class="d">Scenario Editor 저작 · 외부 제어 없음</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t">Network Settings</span><span class="badge">공통</span>
+              <span class="d">Ego Network에 ROS 2 + UDP 2개 등록<br>→ 게이트 G-A 대상</span>
+            </div>
+          </div>
+          <p class="foot">Ghost NPC 미사용 · Scenario Load로 SC-00~06 전환</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="zlabel">PC-C · 노트북 #3 — 신설<br>Ubuntu 22.04 · ROS 2 Humble · GPU 필수</p>
+        <div class="card">
+          <header><h2>인지 · AI 추론</h2><small>DOMAIN_ID 205 · rmw_cyclonedds_cpp</small></header>
+          <div class="nodes">
+            <div class="n rec" data-scope="common">
+              <span class="t"><code>eagleeye_perception</code></span><span class="badge rec">권장 동반</span>
+              <span class="d">YOLOv8 · ByteTrack · YOLOPv2<br>VRAM을 실제로 먹는 노드 — 함께 옮겨야 의미가 있다</span>
+            </div>
+            <div class="n" data-scope="b">
+              <span class="t"><code>eagleeye_anomaly</code></span><span class="badge b">B</span>
+              <span class="d">AI 추론 · AI팀 단독 소유<br>요청된 분리 대상</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t">센서 토픽 직접 구독</span><span class="badge">공통</span>
+              <span class="d"><code>sensor_msgs</code>는 표준 타입 → <code>morai_io</code> 경유 불필요<br>이중 홉을 만들지 않는다</span>
+            </div>
+          </div>
+          <p class="foot">GPU가 없는 노트북이면 분리 이득이 없다 · launch : <code>perception.launch.py</code></p>
+        </div>
+      </div>
+
+      <div>
+        <p class="zlabel">PC-B · 노트북 #2 — 오케스트레이션 주체<br>Ubuntu 22.04 · ROS 2 Humble · GPU 불필요</p>
+        <div class="card">
+          <header><h2>eagleeye_ws</h2><small>단일 워크스페이스 · 프로파일만 갈아끼운다</small></header>
+          <div class="nodes">
+            <p class="grpname">전송 경계</p>
+            <div class="n boundary" data-scope="common">
+              <span class="t"><code>eagleeye_morai_io</code></span><span class="badge">공통</span>
+              <span class="d">단위 정규화 · 버전 전환 · 전송 전환<br>ROS 2 native ↔ UDP를 아는 유일한 패키지</span>
+            </div>
+
+            <p class="grpname">공통 — common.launch.py</p>
+            <div class="n" data-scope="common">
+              <span class="t"><code>eagleeye_scenario</code></span><span class="badge">공통</span>
+              <span class="d">drunk_model → trajectory → trajectory_sender<br>severity 0–3 · seed 고정 · SC-00~06</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t"><code>eagleeye_msgs</code></span><span class="badge">공통</span>
+              <span class="d">LaneInfo · TrackedObject · AnomalyScore<br>FollowTarget · PatrolState · SuspectEvent</span>
+            </div>
+
+            <p class="grpname">B · 순찰 — patrol.launch.py</p>
+            <div class="n" data-scope="b">
+              <span class="t"><code>decision</code> → <code>control</code></span><span class="badge b">B</span>
+              <span class="d">상태머신 · 위험도 → 추종 제어</span>
+            </div>
+            <div class="n" data-scope="b">
+              <span class="t"><code>comm</code></span><span class="badge b">B</span>
+              <span class="d">관제 연동 · SuspectEvent 송신 · 지시 수신</span>
+            </div>
+
+            <p class="grpname">A · 데이터셋 — dataset.launch.py</p>
+            <div class="n" data-scope="a">
+              <span class="t"><code>gt_adapter</code></span><span class="badge a">A</span>
+              <span class="d">EgoStatus 실측 → 참값 JSONL<br>라벨은 생성기 출력이 아니라 여기서 나온다</span>
+            </div>
+            <div class="n" data-scope="a">
+              <span class="t"><code>rule_detector</code> L0–L2</span><span class="badge a">A</span>
+              <span class="d">규칙 기반 탐지 · 라벨·메트릭 생성</span>
+            </div>
+            <div class="n" data-scope="a">
+              <span class="t"><code>dataset_writer</code></span><span class="badge a">A</span>
+              <span class="d">로컬 1차 저장 · 참값 29 MB/run · 키 = (run_id, sim_ts)</span>
+            </div>
+
+            <p class="grpname">ROS 그래프 밖</p>
+            <div class="n" data-scope="a">
+              <span class="t">runner — 슈퍼바이저</span><span class="badge a">A</span>
+              <span class="d">큐 · 제어 · 워치독 · 평범한 Python 프로세스<br>3대의 launch를 SSH로 기동/종료</span>
+            </div>
+          </div>
+          <p class="foot">실패 판정 : EgoStatus 5 s 무수신 → fail · NTP 서버 역할도 겸한다</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="zlabel">AWS EC2 1대<br>docker compose · GPU·RDS 없음</p>
+        <div class="card">
+          <header><h2>관제 · 웹 · DB</h2><small>FastAPI · WebSocket · PostgreSQL 16 · React 18</small></header>
+          <div class="nodes">
+            <div class="n" data-scope="b">
+              <span class="t">관제 패널</span><span class="badge b">B</span>
+              <span class="d">실시간 지도 · 탐지 알림 · 시연 화면</span>
+            </div>
+            <div class="n" data-scope="a">
+              <span class="t">시뮬 관리 패널</span><span class="badge a">A</span>
+              <span class="d">시나리오 · 스윕 · 실행 큐 · 평가</span>
+            </div>
+            <div class="n" data-scope="common">
+              <span class="t">API 서버 + PostgreSQL</span><span class="badge">공통</span>
+              <span class="d">event 테이블 하나가 두 패널을 먹인다</span>
+            </div>
+            <div class="n" data-scope="b">
+              <span class="t">S3 — 영상 클립</span><span class="badge b">B</span>
+              <span class="d">REPORT 진입 시 증거 클립만 업로드</span>
+            </div>
+          </div>
+          <p class="foot">학습 원본 데이터는 올리지 않는다</p>
+        </div>
+
+        <p class="zlabel" style="margin-top:22px">학습 GPU 서버 — 원본의 종착지</p>
+        <div class="card dash" data-scope="a">
+          <header><h2>데이터 레이크 · 모델 학습</h2><small>S3 부재 · 여기가 원본의 종착지</small></header>
+          <div class="nodes">
+            <div class="n" data-scope="a">
+              <span class="t">원본 보관</span><span class="badge a">A</span>
+              <span class="d">~330 GB (300회) · 참값 JSONL + rosbag2 + 센서 원본</span>
+            </div>
+            <div class="n" data-scope="a">
+              <span class="t">모델 학습 — 인지 · L3</span><span class="badge a">A</span>
+              <span class="d">학습 산출물은 PC-C의 <code>anomaly</code>로 되돌아간다</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note gate">
+      <span class="k">분리 지점 · 가장 중요</span>
+      <h3>anomaly만 옮기면 아무것도 해결되지 않는다</h3>
+      <p>VRAM을 먹는 것은 <code>perception</code>(YOLOv8 · ByteTrack · YOLOPv2)이다. <code>anomaly</code>는 <code>TrackedObjectArray</code>·<code>LaneInfo</code>라는 <b>수 KB/s짜리 구조화 메시지</b>만 먹는다. 이것만 PC-C로 보내면 대역폭은 안 늘지만 GPU 완화도 없다.</p>
+      <p>반대로 <code>perception</code>을 함께 옮기면 <b>입력 대역폭 비용이 0이다.</b> 카메라 스트림은 이미 PC-A → PC-B로 네트워크를 건너고 있었고, 목적지가 PC-C로 바뀔 뿐이다.</p>
+      <p>대신 출력 쪽에 하나가 생긴다 — <code>perception/frame</code>(관제 스트림용 압축 영상 10 Hz)이 PC-C → PC-B로 새로 건넌다. 유일하게 늘어나는 링크이며, 압축 상태라 부담은 작다.</p>
+    </div>
+    <div class="note">
+      <span class="k">설계 정정</span>
+      <h3>센서 토픽은 <code>morai_io</code>를 거치지 않는다</h3>
+      <p><code>morai_io</code>가 센서를 중계하면 카메라가 PC-A → PC-B → PC-C로 <b>두 번</b> 네트워크를 건넌다. 센서는 <code>sensor_msgs</code> 표준 타입이라 &ldquo;상위 노드는 <code>morai_msgs</code>를 직접 import하지 않는다&rdquo;는 규칙에 저촉되지 않는다.</p>
+      <p><code>morai_io</code>의 관할은 <code>morai_msgs</code> ↔ 내부 토픽으로 한정한다.</p>
+    </div>
+    <div class="note gate">
+      <span class="k">신규 게이트 · 1주차</span>
+      <h3>G-C — 3-way DDS 가시성</h3>
+      <p>3대에서 <code>ros2 topic list</code>가 상호 조회되어야 한다. WSL2는 기본 네트워크 모드에서 실패한다 — <code>networkingMode=mirrored</code> 또는 Ubuntu 네이티브 부팅.</p>
+      <p>스위치가 멀티캐스트를 막으면 디스커버리가 안 된다. <b>CycloneDDS <code>Peers</code>에 3대 IP를 명시</b>해 유니캐스트로 고정하는 편이 안전하다.</p>
+      <p><code>RMW_IMPLEMENTATION</code>은 3대 모두 <code>rmw_cyclonedds_cpp</code>로 <b>동일해야</b> 한다.</p>
+    </div>
+    <div class="note gate">
+      <span class="k">신규 게이트 · 1주차</span>
+      <h3>G-D — 시계 동기</h3>
+      <p>MORAI는 <code>/clock</code>을 발행하지 않으므로 <code>use_sim_time</code>을 쓸 수 없다. 머신이 3대가 되는 순간 <b>PC-B와 PC-C의 클럭 오차가 탐지 지연 측정값을 그대로 오염시킨다.</b></p>
+      <p>PC-B를 chrony NTP 서버로 세우고 A·C를 동기화한다. 목표 오차 &lt; 1 ms. 이 항목은 2대 구성에는 없던 요구사항이다.</p>
+    </div>
+    <div class="note">
+      <span class="k">튜닝</span>
+      <h3>대용량 토픽이 조용히 사라진다</h3>
+      <p>영상이 DDS로 머신을 건널 때 커널 수신 버퍼가 기본값이면 프레임이 드롭된다. <code>net.core.rmem_max</code> 상향 + Cyclone <code>MinimumSocketReceiveBufferSize</code>를 함께 올린다.</p>
+      <p>압축 토픽(<code>image_jpeg/compressed</code>)을 쓰고, QoS는 <code>BEST_EFFORT</code> · depth 1을 유지한다. 참값 경로만 <code>RELIABLE</code>.</p>
+    </div>
+    <div class="note keep">
+      <span class="k">확정 사항</span>
+      <h3>Ghost NPC 폐기 · 경계는 한 줄</h3>
+      <p>이상주행 차량이 Ego가 되면서 속도 산출·물리 엔진 지배·<code>ObjectStatus.velocity</code> 신뢰성 리스크 3종이 사라진다.</p>
+      <p>ROS 2와 UDP를 동시에 아는 상자는 <code>eagleeye_morai_io</code> 하나다. PC-C가 늘어나도 이 사실은 바뀌지 않는다.</p>
+    </div>
+    <div class="note gate">
+      <span class="k">기존 게이트</span>
+      <h3>G-A · G-B · 추종 해상도</h3>
+      <p><b>G-A</b> 한 Ego에 ROS 2와 UDP 동시 바인딩. 실패 시 전부 UDP로 받아 <code>morai_io</code> 안에서 재발행 — 위 그래프는 그대로다.</p>
+      <p><b>G-B</b> Multi-Ego에서 <code>ctrl_cmd_0</code> 인덱스 분리.</p>
+      <p><b>추종 해상도</b> 최대 30점 / 531 B · 최소 <code>t</code> 0.01 s. <code>drift_sigma 0.15 m</code> 미세 사행 재현 여부는 실측 필요.</p>
+    </div>
+    <div class="note">
+      <span class="k">운영</span>
+      <h3>3대가 되면서 늘어나는 것</h3>
+      <p>launch가 머신별로 쪼개진다 — <code>perception.launch.py</code>(PC-C) / <code>common+patrol|dataset</code>(PC-B). runner가 <b>SSH로 PC-C의 launch까지 기동·종료</b>해야 run 단위 자동화가 유지된다.</p>
+      <p>기존에 개발·rviz용이던 PC-C가 인지 전용으로 승격되므로, rviz2와 관제 로컬 개발은 각자 노트북으로 내린다.</p>
+    </div>
+  </div>
+
+  <footer>
+    EagleEye 시스템 명세서 부속 다이어그램 · 반영 대상 : 02-아키텍처 · 03-ROS버전결정 · 05-ROS패키지구조 · 06-토픽인터페이스ICD · 10-NPC시나리오 · 11-안전규칙-성능예산 · 19-리스크<br>
+    게이트 G-A · G-B · G-C · G-D 결과에 따라 전송 경로와 머신 배치만 바뀐다. 노드 그래프 구조는 어느 쪽이든 동일하다.
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var stage = document.querySelector('.stage');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('button.pf'));
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        stage.setAttribute('data-profile', btn.getAttribute('data-p'));
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_control</name>
+  <version>0.1.0</version>
+  <description>순찰차(Ego #1) 제어 노드 — 인지 결과(/perception/pose · /perception/tracks)와 HD맵(MGeo)으로 경로계획·제어를 수행해 /control/cmd 를 낸다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <depend>rclpy</depend>
+  <!-- 원시 센서 타입(sensor_msgs)은 더 이상 걸지 않는다. rosbridge 와 클러스터링은
+       eagleeye_perception 으로 갔고, 이 패키지는 그쪽이 내놓은 결과만 구독한다. -->
+  <depend>nav_msgs</depend>
+  <depend>eagleeye_msgs</depend>
+  <!-- 순찰 경로(route · turn_signal) · pose 변환(odometry) · DDS 번호(dds_env)는 공용 패키지에 있다. -->
+  <exec_depend>eagleeye_common</exec_depend>
+  <!-- MORAI 메시지 · gRPC 는 걸지 않는다. 제어 명령은 /control/cmd(ControlCmd)로 내고
+       시뮬레이터 전송은 eagleeye_morai_io 가 한다(명세 03 §2.4-(7)). -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

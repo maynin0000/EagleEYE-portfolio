@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORAI SIM gRPC 메시지 테스터</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">MORAI SIM <span>gRPC 메시지 테스터</span></div>
+  <div class="conn">
+    <label>시뮬레이터</label>
+    <input id="target" value="127.0.0.1:7789" spellcheck="false">
+    <button id="btn-ping" class="ghost">연결 확인</button>
+    <span id="conn-dot" class="dot" title="미확인"></span>
+  </div>
+  <div class="src">
+    <span id="src-info">디스크립터 로딩 중…</span>
+    <button id="btn-source" class="ghost">소스 변경</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <input id="search" class="search" placeholder="서비스 · RPC · 메시지 검색 (Ctrl+K)" spellcheck="false">
+    <div class="side-tabs">
+      <button class="side-tab active" data-view="browse">RPC 목록</button>
+      <button class="side-tab" data-view="smoke">일괄 점검</button>
+    </div>
+    <div id="tree" class="tree"></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ── 단일 RPC 호출 ─────────────────────────────────── -->
+    <section id="view-browse">
+      <div id="empty" class="empty">
+        <h2>왼쪽에서 RPC 를 고르세요</h2>
+        <p>MORAI SIM 이 제공하는 모든 gRPC 메시지를 디스크립터에서 읽어와 입력 폼을 자동 생성합니다.
+          각 필드의 타입·단위·enum 후보값이 폼에 그대로 붙습니다.</p>
+        <ul>
+          <li><b>Simulator.GetSimulatorVersion</b> — 인자가 없어 연결 확인용으로 가장 무난</li>
+          <li><b>Simulator.GetAvailableMaps</b> — 맵 이름 목록 확인</li>
+          <li><b>Actor.ControlVehicle</b> — 차량 제어 명령 (주행 중 반복 호출하는 핵심 메시지)</li>
+        </ul>
+      </div>
+
+      <div id="panel" class="panel hidden">
+        <div class="method-head">
+          <div class="mh-left">
+            <h1 id="m-name"></h1>
+            <div id="m-path" class="mono dim"></div>
+            <p id="m-doc" class="doc"></p>
+          </div>
+          <div class="io">
+            <span class="chip in" id="m-in"></span>
+            <span class="arrow">→</span>
+            <span class="chip out" id="m-out"></span>
+            <span id="m-stream" class="chip stream hidden"></span>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="col req">
+            <div class="col-head">
+              <h3>요청 <span id="req-type" class="mono dim"></span></h3>
+              <div class="tools">
+                <select id="preset" title="자주 쓰는 값 불러오기"><option value="">프리셋…</option></select>
+                <button id="btn-template" class="ghost" title="모든 필드를 기본값으로">기본값</button>
+                <button id="btn-format" class="ghost hidden">정렬</button>
+                <div class="seg">
+                  <button class="seg-btn active" data-mode="form">폼</button>
+                  <button class="seg-btn" data-mode="json">JSON</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="form" class="form"></div>
+            <textarea id="req" class="editor mono hidden" spellcheck="false"></textarea>
+            <div id="req-err" class="err hidden"></div>
+
+            <details class="opts">
+              <summary>호출 옵션</summary>
+              <div class="opts-grid">
+                <label>타임아웃(초)<input id="timeout" type="number" value="10" min="0.1" step="0.5"></label>
+                <label>스트림 최대 수신<input id="maxres" type="number" value="20" min="1" step="1"></label>
+                <label class="wide">메타데이터 (key: value 줄단위)
+                  <textarea id="metadata" class="mono" rows="2" spellcheck="false"></textarea>
+                </label>
+              </div>
+            </details>
+
+            <button id="btn-send" class="send">전송 <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+          </div>
+
+          <div class="col res">
+            <div class="col-head">
+              <h3>응답 <span id="res-type" class="mono dim"></span></h3>
+              <div class="tools">
+                <span id="status" class="pill hidden"></span>
+                <span id="elapsed" class="dim"></span>
+                <button id="btn-copy" class="ghost">복사</button>
+              </div>
+            </div>
+            <pre id="res" class="output mono">아직 호출하지 않았습니다.</pre>
+
+            <details class="schema">
+              <summary>응답 필드 정의</summary>
+              <p id="out-doc" class="doc"></p>
+              <div id="out-schema"></div>
+            </details>
+          </div>
+        </div>
+
+        <div class="history">
+          <div class="col-head"><h3>호출 기록</h3>
+            <button id="btn-clear-hist" class="ghost">지우기</button>
+          </div>
+          <ul id="hist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 일괄 점검 ─────────────────────────────────────── -->
+    <section id="view-smoke" class="hidden">
+      <div class="method-head">
+        <div>
+          <h1>일괄 점검</h1>
+          <div class="dim">선택한 RPC 를 기본값으로 순서대로 호출하고 응답 코드만 모아 봅니다.
+            상태를 바꾸는 Set/Spawn 계열은 기본 선택에서 제외됩니다.</div>
+        </div>
+      </div>
+      <div class="smoke-tools">
+        <button id="sm-readonly" class="ghost">조회(Get) 계열만 선택</button>
+        <button id="sm-all" class="ghost">전체 선택</button>
+        <button id="sm-none" class="ghost">선택 해제</button>
+        <label>타임아웃(초) <input id="sm-timeout" type="number" value="5" min="0.5" step="0.5"></label>
+        <button id="sm-run" class="send">선택 항목 실행 (<span id="sm-count">0</span>)</button>
+      </div>
+      <div class="smoke-body">
+        <div id="sm-list" class="sm-list"></div>
+        <div class="sm-result">
+          <table id="sm-table">
+            <thead><tr><th>RPC</th><th>코드</th><th>ms</th><th>비고</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="dlg-source">
+  <form method="dialog">
+    <h3>디스크립터 소스</h3>
+    <label><input type="radio" name="stype" value="descriptor" checked> descriptor set 파일
+      <input name="descriptor" placeholder="descriptors/morai.desc (비우면 기본값)" spellcheck="false"></label>
+    <label><input type="radio" name="stype" value="proto_dir"> .proto 디렉터리
+      <input name="proto_dir" placeholder="예: C:/MORAI/protos" spellcheck="false"></label>
+    <label><input type="radio" name="stype" value="reflection"> 서버 리플렉션
+      <input name="reflection" placeholder="비우면 현재 시뮬레이터 주소" spellcheck="false"></label>
+    <p class="dim small">시뮬레이터 버전이 달라 메시지가 맞지 않으면 해당 버전의 .proto 디렉터리를 지정하세요.
+      .proto 를 직접 쓰면 소스의 주석이 필드 설명으로 그대로 붙습니다.</p>
+    <menu><button value="cancel" class="ghost">취소</button><button id="src-ok" value="ok" class="send">적용</button></menu>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

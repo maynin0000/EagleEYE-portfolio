@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "baseline_id": "yolo11n-recorded-development-20260918-v1",
+  "purpose": "S01 development baseline. Do not use as an independent final-test claim.",
+  "evaluation_directory": "ai/runs/evaluation-20260918/yolo11n",
+  "model": {
+    "path": "yolo11n.pt",
+    "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "device": "cpu",
+    "image_size": 640,
+    "confidence": 0.35,
+    "class_ids": [2],
+    "tracker": "ai/configs/botsort_vehicle_reid.yaml"
+  },
+  "output_contract": {
+    "vehicle_state_hz": 5,
+    "period_ns": 200000000,
+    "minimum_common_duration_seconds": 15,
+    "prediction_limit_seconds": 0.4,
+    "ai_feature_freshness_seconds": 0.2
+  },
+  "gates_path": "ai/configs/regression/scenario_regression.json",
+  "gates": {
+    "position_mae_m": 0.3,
+    "position_p95_m": 0.6,
+    "speed_mae_mps": 0.5,
+    "speed_p95_mps": 1.0,
+    "max_fusion_id_switches": 2,
+    "min_mapping_rate": 0.8,
+    "max_stage_latency_p95_ms": 200.0
+  },
+  "locked_artifacts": {
+    "ai/runs/evaluation-20260918/yolo11n/results.csv": {
+      "bytes": 3912,
+      "sha256": "1edac4a13de56e74a3742f5da54e889d762db679996478692a1649849092a7e6"
+    },
+    "ai/runs/evaluation-20260918/yolo11n/summary_5hz.json": {
+      "bytes": 39068,
+      "sha256": "f5548f0a0859a9e163e0e08031380672d65216eca288c135c553227996bdaad3"
+    },
+    "ai/runs/evaluation-20260918/yolo11n/provenance.json": {
+      "bytes": 25646,
+      "sha256": "c4ba0b3340ffa017462010f26e4e4257d6c81f289af2ccbbdc3f3aa773181c1c"
+    },
+    "ai/runs/evaluation-20260918/yolo11n/input_hashes.json": {
+      "bytes": 32835,
+      "sha256": "0c8560498032951da98bc2603e2bc2b3f57bc48b87663fb0d4bdb05798610c80"
+    },
+    "ai/runs/evaluation-20260918/yolo11n/stage_diagnostics.json": {
+      "bytes": 1535,
+      "sha256": "c234b01ee68e92fee3797f524bd8fcb56b728075c6154d274d3a51e540540c3b"
+    },
+    "ai/configs/regression/scenario_regression.json": {
+      "bytes": 4301,
+      "sha256": "e4ec94518a2f1e5bf9f3213ca288f47cffcce26ee09063fb5d58a103ea054931"
+    }
+  },
+  "input_hash_manifest": "ai/runs/evaluation-20260918/yolo11n/input_hashes.json",
+  "expected_input_file_count": 162,
+  "provenance_path": "ai/runs/evaluation-20260918/yolo11n/provenance.json",
+  "results_path": "ai/runs/evaluation-20260918/yolo11n/results.csv",
+  "expected_camera_frame_count": 4126,
+  "expected_lidar_frame_count": 1954,
+  "expected_tests_passed": 81,
+  "valid_development_runs": [
+    "20260918-155827-scenario",
+    "20260918-155852-scenario",
+    "20260918-155915-scenario",
+    "20260918-160255-scenario",
+    "20260918-161228-scenario",
+    "20260918-161445-scenario",
+    "20260918-161525-scenario",
+    "20260918-161741-scenario",
+    "20260918-163842-scenario",
+    "20260918-163924-scenario",
+    "20260918-164003-scenario",
+    "20260918-164125-scenario",
+    "20260918-164153-scenario"
+  ],
+  "diagnostic_gt_reversal_runs": [
+    "20260918-160319-scenario",
+    "20260918-161304-scenario",
+    "20260918-161336-scenario",
+    "20260918-161553-scenario",
+    "20260918-161712-scenario"
+  ],
+  "aggregate_expectations": {
+    "completed_run_count": 18,
+    "valid_development_run_count": 13,
+    "diagnostic_gt_reversal_run_count": 5,
+    "valid_runs_passing_all_gates": 0
+  },
+  "comparison_metrics": {
+    "position_mae_m": "lower",
+    "position_p95_m": "lower",
+    "position_max_m": "lower",
+    "speed_mae_mps": "lower",
+    "speed_p95_mps": "lower",
+    "heading_motion_mae_deg": "lower",
+    "mapping_rate": "higher",
+    "id_switches": "lower",
+    "fusion_p95_ms": "lower"
+  },
+  "failure_cases": [
+    {
+      "case_id": "FAIL-LIDAR-POLE-01",
+      "run_id": "20260918-164153-scenario",
+      "offset_start_seconds": 17.4,
+      "offset_end_seconds": 18.6,
+      "symptom": "A foreground pole cluster inside the camera box is accepted as the vehicle.",
+      "baseline_observation": "Fusion ID changes at 17.4s and position error reaches 8.689156m at 18.4s.",
+      "evidence": "ai/runs/evaluation-20260918/yolo11n/20260918-164153-scenario/worst_frames.jpg",
+      "required_regression": "Do not accept the pole as the vehicle; report coverage together with error."
+    },
+    {
+      "case_id": "FAIL-LARGE-ASSOCIATION-02",
+      "run_id": "20260918-160255-scenario",
+      "offset_start_seconds": 10.2,
+      "offset_end_seconds": 10.8,
+      "symptom": "A new fusion track starts with an approximately eight-metre position error.",
+      "baseline_observation": "Track changes to ID 4 and error reaches 8.346761m.",
+      "evidence": "ai/runs/evaluation-20260918/yolo11n/20260918-160255-scenario/gt_errors_5hz.csv",
+      "required_regression": "Remove the large false association without hiding the tick."
+    },
+    {
+      "case_id": "FAIL-PREDICTION-DRIFT-01",
+      "run_id": "20260918-161525-scenario",
+      "offset_start_seconds": 7.8,
+      "offset_end_seconds": 8.4,
+      "symptom": "The predicted state diverges after the latest accepted measurement.",
+      "baseline_observation": "Position error reaches 8.254292m with measurement age 391.033ms.",
+      "evidence": "ai/runs/evaluation-20260918/yolo11n/20260918-161525-scenario/gt_errors_5hz.csv",
+      "required_regression": "Keep the tick in the denominator and preserve measurement age and status."
+    },
+    {
+      "case_id": "FAIL-ID-FRAGMENT-01",
+      "run_id": "20260918-155852-scenario",
+      "offset_start_seconds": 0.0,
+      "offset_end_seconds": 13.2,
+      "symptom": "The sole target is split across fusion IDs 1, 2, 3 and 4.",
+      "baseline_observation": "Three ID changes and mapping rate 0.644737.",
+      "evidence": "ai/runs/evaluation-20260918/yolo11n/20260918-155852-scenario/gt_errors_5hz.csv",
+      "required_regression": "Compare ID changes, mapping rate and false tracks together."
+    },
+    {
+      "case_id": "FAIL-LATERAL-BIAS-01",
+      "run_ids": [
+        "20260918-163842-scenario",
+        "20260918-163924-scenario",
+        "20260918-164003-scenario"
+      ],
+      "offset_start_seconds": 0.0,
+      "offset_end_seconds": null,
+      "symptom": "Raw LiDAR-derived vehicle centres have a repeatable positive lateral bias.",
+      "baseline_observation": "Signed lateral biases are 0.431025m, 0.429759m and 0.430308m.",
+      "evidence": "ai/runs/evaluation-20260918/yolo11n/stage_diagnostics.json",
+      "required_regression": "Diagnose frame, reference-point, surface-centre and time effects before applying an offset."
+    },
+    {
+      "case_id": "FAIL-LOW-CONFIDENCE-PATH-01",
+      "run_ids": [],
+      "offset_start_seconds": null,
+      "offset_end_seconds": null,
+      "symptom": "Detector confidence 0.35 removes the tracker's configured 0.10-0.25 recovery candidates.",
+      "baseline_observation": "The installed tracking call receives conf=0.35 while BoT-SORT low/high thresholds are 0.10/0.25.",
+      "evidence": "ai/configs/botsort_vehicle_reid.yaml",
+      "required_regression": "Prove low-confidence candidates reach association and measure false-track impact."
+    }
+  ]
+}

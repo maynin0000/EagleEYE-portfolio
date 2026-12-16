@@ -1,0 +1,68 @@
+logLevel: info
+logDestinations: [stdout]
+
+readTimeout: 10s
+writeTimeout: 10s
+writeQueueSize: 512
+
+# Docker publishes these only on the EC2 loopback interface.
+api: true
+apiAddress: :9997
+apiAllowOrigins: []
+metrics: true
+metricsAddress: :9998
+metricsAllowOrigins: []
+
+pprof: false
+playback: false
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+webrtc: true
+webrtcAddress: :8889
+# Existing Nginx terminates signaling TLS. WebRTC media is always DTLS-SRTP.
+webrtcEncryption: false
+webrtcAllowOrigins: [https://replace.invalid]
+webrtcTrustedProxies: [172.16.0.0/12]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: [replace.invalid]
+webrtcHandshakeTimeout: 10s
+webrtcTrackGatherTimeout: 2s
+
+authMethod: internal
+authInternalUsers:
+  # The publisher sends no auth header yet. Runtime env restricts this entry to
+  # the ROS host public IP/CIDR, preventing arbitrary internet publishers.
+  - user: any
+    pass:
+    ips: [192.0.2.1/32]
+    permissions:
+      - action: publish
+        path: pv_001
+  # Current FE sends a plain WHEP request. Read auth moves to the backend media
+  # callback Story; explicit CORS is not an authorization boundary.
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: read
+        path: pv_001
+  - user: replace-admin
+    pass: replace-at-runtime
+    ips: []
+    permissions:
+      - action: api
+      - action: metrics
+
+pathDefaults:
+  overridePublisher: false
+  record: false
+
+paths:
+  pv_001:
+    source: publisher

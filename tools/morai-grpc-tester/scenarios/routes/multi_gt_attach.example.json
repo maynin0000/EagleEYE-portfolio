@@ -1,0 +1,15 @@
+{
+  "run_id": "multi-validation-01",
+  "scenario_id": "MAP-MULTI-01",
+  "split": "validation",
+  "map": "R_KR_PG_KIAPI",
+  "seed": null,
+  "ego_id": "0",
+  "vehicles": [
+    {"actor_id": "1", "gt_object_id": "vehicle-a"},
+    {"actor_id": "2", "gt_object_id": "vehicle-b"},
+    {"actor_id": "3", "gt_object_id": "vehicle-c"},
+    {"actor_id": "4", "gt_object_id": "vehicle-d"},
+    {"actor_id": "5", "gt_object_id": "vehicle-e"}
+  ]
+}

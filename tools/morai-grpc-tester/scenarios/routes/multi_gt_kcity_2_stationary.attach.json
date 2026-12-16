@@ -1,0 +1,12 @@
+{
+  "run_id": "REPLACE_WITH_SENSOR_RUN_DIRECTORY_NAME",
+  "scenario_id": "MAP-MULTI-01-STATIONARY-2",
+  "split": "validation",
+  "map": "R_KR_PG_K-City",
+  "seed": null,
+  "ego_id": "0",
+  "vehicles": [
+    {"actor_id": "npc_1", "gt_object_id": "vehicle-a"},
+    {"actor_id": "npc_2", "gt_object_id": "vehicle-b"}
+  ]
+}

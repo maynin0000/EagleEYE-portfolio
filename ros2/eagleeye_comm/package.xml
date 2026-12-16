@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_comm</name>
+  <version>0.1.0</version>
+  <description>관제 연동 노드 — 백엔드 차량 채널(Socket.IO /ws/vehicle)로 순찰 상태를 올리고 관제 명령을 /comm/command 로 내린다. 백엔드를 아는 유일한 패키지다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <depend>rclpy</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>eagleeye_msgs</depend>
+  <!-- pose 변환(odometry) · DDS 번호(dds_env). 판단·제어 패키지는 의존하지 않는다 —
+       이 노드는 주행에 끼어들지 않고 토픽만 읽는다. -->
+  <exec_depend>eagleeye_common</exec_depend>
+  <!-- python-socketio 는 rosdep 키가 없어 pip 으로 깐다(README). 없으면 관제 연동만 꺼지고 노드는 뜬다. -->
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

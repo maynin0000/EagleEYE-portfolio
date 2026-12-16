@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_common</name>
+  <version>0.1.0</version>
+  <description>제어 · 판단 · MORAI 경계 · 인지가 같이 쓰는 순수 파이썬 모듈 — 순찰 경로(route · turn_signal) · pose 변환(odometry) · DDS ParticipantIndex(dds_env). ROS 노드가 없다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <!-- ROS 메시지 타입을 import 하지 않는다. odometry 는 필드 이름만 보고, route 는 MGeo JSON 만 읽는다.
+       그래서 ROS 없이 pytest 가 돈다. 노드 패키지가 이 패키지에 exec_depend 를 건다. -->
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

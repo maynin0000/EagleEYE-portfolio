@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew EagleEYE TLS certificate and reload Nginx
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/eagleeye/app/backend
+ExecStart=/usr/bin/bash /srv/eagleeye/app/backend/docker/renew-certificate.sh

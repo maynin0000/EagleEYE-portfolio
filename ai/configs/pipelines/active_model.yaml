@@ -1,0 +1,54 @@
+decision_version: "2026-09-21.2"
+status: development_candidate
+internal_contract_version: "v1"
+
+sensors:
+  required: [camera, lidar3d, gps, imu, mgeo]
+  excluded: [lidar2d]
+
+timing:
+  mapped_track_hz: 5
+  feature_hz: 5
+  inference_hz: 5
+  window_seconds: 5
+  timesteps: 25
+  stride_timesteps: 1
+  max_sample_jitter_ms: 80
+  max_prediction_gap_seconds: 0.3
+  max_prediction_position_std_m: 2.0
+  missing_sample_policy: reset_window
+  timestamp_basis: track_array_header_sensor_time
+
+features:
+  order:
+    - d
+    - v_long
+    - v_lat
+    - a_long
+    - a_lat
+    - heading_error
+    - lane_curvature
+  validity_mask: per_feature
+  min_valid_ratio: 1.0
+
+model:
+  family: tcn
+  task: normal_trajectory_reconstruction
+  checkpoint_config: configs/anomaly/tcn_reconstruction.json
+  reconstructed_features: [d, v_long, v_lat, a_long, a_lat, heading_error]
+  score_semantics: reconstruction_error_over_error_plus_threshold
+
+dataset:
+  split_unit: run
+  split_ratio:
+    train: 0.70
+    validation: 0.15
+    test: 0.15
+
+confirmation:
+  observe_risk_threshold: 25
+  confirm_risk_threshold: 65
+  minimum_observation_seconds: 10
+  minimum_distinct_evidence_codes: 2
+  evidence_buffer_seconds: 180
+  evidence_json_max_bytes: 65536

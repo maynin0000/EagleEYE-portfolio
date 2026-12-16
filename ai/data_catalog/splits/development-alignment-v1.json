@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "split_id": "development-alignment-v1",
+  "source_evaluation": "s03-low-confidence/full-13-threshold-015",
+  "selection_rule": "Entire collection batches are assigned to one partition so near-duplicate routes never cross calibration and validation.",
+  "calibration_batches": [
+    "20260918-155823-batch-straight",
+    "20260918-161225-batch-turn",
+    "20260918-161441-batch-turn"
+  ],
+  "validation_batches": [
+    "20260918-160231-batch-turn",
+    "20260918-161708-batch-turn",
+    "20260918-163838-batch-straight",
+    "20260918-164121-batch-turn"
+  ],
+  "calibration_runs": [
+    "20260918-155827-scenario",
+    "20260918-155852-scenario",
+    "20260918-155915-scenario",
+    "20260918-161228-scenario",
+    "20260918-161445-scenario",
+    "20260918-161525-scenario"
+  ],
+  "validation_runs": [
+    "20260918-160255-scenario",
+    "20260918-161741-scenario",
+    "20260918-163842-scenario",
+    "20260918-163924-scenario",
+    "20260918-164003-scenario",
+    "20260918-164125-scenario",
+    "20260918-164153-scenario"
+  ],
+  "excluded_runs": {
+    "reason": "GT timestamp reversal diagnostic only",
+    "runs": [
+      "20260918-160319-scenario",
+      "20260918-161304-scenario",
+      "20260918-161336-scenario",
+      "20260918-161553-scenario",
+      "20260918-161712-scenario"
+    ]
+  },
+  "leakage_rule": "Validation runs must not be used to fit or revise sensor-rig yaw or center offset. A revised fit requires a new split ID and calibration version."
+}

@@ -1,0 +1,605 @@
+{
+  "fixture_version": 1,
+  "scenario_id": "MAP-CUR-01",
+  "description": "곡선 주행 합성 기준선",
+  "construction": "deterministic synthetic baseline with explicit GT object IDs",
+  "source": {
+    "dataset_dir": null,
+    "manifest_id": null,
+    "synthetic": true
+  },
+  "expected": {
+    "passed": true
+  },
+  "estimate_count": 20,
+  "estimate_timestamps_ns": [
+    1800000000000000000,
+    1800000000200000000,
+    1800000000400000000,
+    1800000000600000000,
+    1800000000800000000,
+    1800000001000000000,
+    1800000001200000000,
+    1800000001400000000,
+    1800000001600000000,
+    1800000001800000000,
+    1800000002000000000,
+    1800000002200000000,
+    1800000002400000000,
+    1800000002600000000,
+    1800000002800000000,
+    1800000003000000000,
+    1800000003200000000,
+    1800000003400000000,
+    1800000003600000000,
+    1800000003800000000
+  ],
+  "estimates": [
+    {
+      "timestamp_ns": 1800000000000000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 0.12,
+      "relative_y": 0.04,
+      "position_x": 0.12,
+      "position_y": 0.04,
+      "velocity_x": 8.2,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1800000000200000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 2.119466709331708,
+      "relative_y": 0.07999466695110422,
+      "position_x": 2.119466709331708,
+      "position_y": 0.07999466695110422,
+      "velocity_x": 8.193600853287823,
+      "velocity_y": 0.3199146734930733
+    },
+    {
+      "timestamp_ns": 1800000000400000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 4.115734698458635,
+      "relative_y": 0.19991468486902805,
+      "position_x": 4.115734698458635,
+      "position_y": 0.19991468486902805,
+      "velocity_x": 8.174413650420956,
+      "velocity_y": 0.6393175517533816
+    },
+    {
+      "timestamp_ns": 1800000000600000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 6.105610364445968,
+      "relative_y": 0.39956820730668746,
+      "position_x": 6.105610364445968,
+      "position_y": 0.39956820730668746,
+      "velocity_x": 8.14246908683093,
+      "velocity_y": 0.9576976583113549
+    },
+    {
+      "timestamp_ns": 1800000000800000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 8.085910330712299,
+      "relative_y": 0.6786358312186536,
+      "position_x": 8.085910330712299,
+      "position_y": 0.6786358312186536,
+      "velocity_x": 8.097818267005016,
+      "velocity_y": 1.2745456529139678
+    },
+    {
+      "timestamp_ns": 1800000001000000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 10.05346653975306,
+      "relative_y": 1.0366711079379187,
+      "position_x": 10.05346653975306,
+      "position_y": 1.0366711079379187,
+      "velocity_x": 8.040532622729932,
+      "velocity_y": 1.5893546463604897
+    },
+    {
+      "timestamp_ns": 1800000001200000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 12.005131321356728,
+      "relative_y": 1.4731012573985225,
+      "position_x": 12.005131321356728,
+      "position_y": 1.4731012573985225,
+      "velocity_x": 7.970703798816237,
+      "velocity_y": 1.9016210114170766
+    },
+    {
+      "timestamp_ns": 1800000001400000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 13.937782428205688,
+      "relative_y": 1.9872280844614554,
+      "position_x": 13.937782428205688,
+      "position_y": 1.9872280844614554,
+      "velocity_x": 7.888443506486167,
+      "velocity_y": 2.21084518851291
+    },
+    {
+      "timestamp_ns": 1800000001600000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 15.848328030805888,
+      "relative_y": 2.5782290958779583,
+      "position_x": 15.848328030805888,
+      "position_y": 2.5782290958779583,
+      "velocity_x": 7.793883344659527,
+      "velocity_y": 2.516532484928942
+    },
+    {
+      "timestamp_ns": 1800000001800000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 17.733711663754498,
+      "relative_y": 3.2451588161032596,
+      "position_x": 17.733711663754498,
+      "position_y": 3.2451588161032596,
+      "velocity_x": 7.687174589423479,
+      "velocity_y": 2.8181938662007195
+    },
+    {
+      "timestamp_ns": 1800000002000000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 19.59091711543253,
+      "relative_y": 3.986950299855745,
+      "position_x": 19.59091711543253,
+      "position_y": 3.986950299855745,
+      "velocity_x": 7.568487952023081,
+      "velocity_y": 3.115346738469204
+    },
+    {
+      "timestamp_ns": 1800000002200000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 21.416973253299982,
+      "relative_y": 4.802416839001832,
+      "position_x": 21.416973253299982,
+      "position_y": 4.802416839001832,
+      "velocity_x": 7.438013305759707,
+      "velocity_y": 3.407515720527997
+    },
+    {
+      "timestamp_ns": 1800000002400000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 23.208958777074145,
+      "relative_y": 5.690253861035792,
+      "position_x": 23.208958777074145,
+      "position_y": 5.690253861035792,
+      "velocity_x": 7.295959382234273,
+      "velocity_y": 3.6942334043318628
+    },
+    {
+      "timestamp_ns": 1800000002600000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 24.964006892186838,
+      "relative_y": 6.649041016117506,
+      "position_x": 24.964006892186838,
+      "position_y": 6.649041016117506,
+      "velocity_x": 7.142553437421199,
+      "velocity_y": 3.975041102749894
+    },
+    {
+      "timestamp_ns": 1800000002800000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 26.67930989604417,
+      "relative_y": 7.677244449329195,
+      "position_x": 26.67930989604417,
+      "position_y": 7.677244449329195,
+      "velocity_x": 6.978040888107329,
+      "velocity_y": 4.249489583367067
+    },
+    {
+      "timestamp_ns": 1800000003000000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 28.35212366975177,
+      "relative_y": 8.773219254516082,
+      "position_x": 28.35212366975177,
+      "position_y": 8.773219254516082,
+      "velocity_x": 6.802684919277427,
+      "velocity_y": 4.517139787160283
+    },
+    {
+      "timestamp_ns": 1800000003200000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 29.979772068119605,
+      "relative_y": 9.935212105785372,
+      "position_x": 29.979772068119605,
+      "position_y": 9.935212105785372,
+      "velocity_x": 6.616766063074341,
+      "velocity_y": 4.777563530899137
+    },
+    {
+      "timestamp_ns": 1800000003400000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 31.55965120092343,
+      "relative_y": 11.161364062453602,
+      "position_x": 31.55965120092343,
+      "position_y": 11.161364062453602,
+      "velocity_x": 6.420581750007424,
+      "velocity_y": 5.030344192147749
+    },
+    {
+      "timestamp_ns": 1800000003600000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 33.08923359857365,
+      "relative_y": 12.449713542955246,
+      "position_x": 33.08923359857365,
+      "position_y": 12.449713542955246,
+      "velocity_x": 6.214445833127161,
+      "velocity_y": 5.275077375771785
+    },
+    {
+      "timestamp_ns": 1800000003800000000,
+      "track_id": 1,
+      "gt_object_id": "suspect",
+      "relative_x": 34.566072255527565,
+      "relative_y": 13.79819946295474,
+      "position_x": 34.566072255527565,
+      "position_y": 13.79819946295474,
+      "velocity_x": 5.998688085927242,
+      "velocity_y": 5.5113715608844105
+    }
+  ],
+  "ground_truth": [
+    {
+      "timestamp_ns": 1800000000000000000,
+      "gt_object_id": "suspect",
+      "relative_x": 0.0,
+      "relative_y": 0.0,
+      "position_x": 0.0,
+      "position_y": 0.0,
+      "velocity_x": 8.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1800000000200000000,
+      "gt_object_id": "suspect",
+      "relative_x": 1.999466709331708,
+      "relative_y": 0.03999466695110421,
+      "position_x": 1.999466709331708,
+      "position_y": 0.03999466695110421,
+      "velocity_x": 7.993600853287823,
+      "velocity_y": 0.3199146734930733,
+      "heading_rad": 0.04
+    },
+    {
+      "timestamp_ns": 1800000000400000000,
+      "gt_object_id": "suspect",
+      "relative_x": 3.9957346984586346,
+      "relative_y": 0.15991468486902805,
+      "position_x": 3.9957346984586346,
+      "position_y": 0.15991468486902805,
+      "velocity_x": 7.9744136504209555,
+      "velocity_y": 0.6393175517533816,
+      "heading_rad": 0.08
+    },
+    {
+      "timestamp_ns": 1800000000600000000,
+      "gt_object_id": "suspect",
+      "relative_x": 5.985610364445968,
+      "relative_y": 0.3595682073066875,
+      "position_x": 5.985610364445968,
+      "position_y": 0.3595682073066875,
+      "velocity_x": 7.94246908683093,
+      "velocity_y": 0.9576976583113549,
+      "heading_rad": 0.12
+    },
+    {
+      "timestamp_ns": 1800000000800000000,
+      "gt_object_id": "suspect",
+      "relative_x": 7.9659103307122985,
+      "relative_y": 0.6386358312186535,
+      "position_x": 7.9659103307122985,
+      "position_y": 0.6386358312186535,
+      "velocity_x": 7.897818267005015,
+      "velocity_y": 1.2745456529139678,
+      "heading_rad": 0.16000000000000003
+    },
+    {
+      "timestamp_ns": 1800000001000000000,
+      "gt_object_id": "suspect",
+      "relative_x": 9.933466539753061,
+      "relative_y": 0.9966711079379187,
+      "position_x": 9.933466539753061,
+      "position_y": 0.9966711079379187,
+      "velocity_x": 7.840532622729933,
+      "velocity_y": 1.5893546463604897,
+      "heading_rad": 0.2
+    },
+    {
+      "timestamp_ns": 1800000001200000000,
+      "gt_object_id": "suspect",
+      "relative_x": 11.88513132135673,
+      "relative_y": 1.4331012573985225,
+      "position_x": 11.88513132135673,
+      "position_y": 1.4331012573985225,
+      "velocity_x": 7.770703798816236,
+      "velocity_y": 1.9016210114170766,
+      "heading_rad": 0.24
+    },
+    {
+      "timestamp_ns": 1800000001400000000,
+      "gt_object_id": "suspect",
+      "relative_x": 13.817782428205689,
+      "relative_y": 1.9472280844614553,
+      "position_x": 13.817782428205689,
+      "position_y": 1.9472280844614553,
+      "velocity_x": 7.688443506486167,
+      "velocity_y": 2.21084518851291,
+      "heading_rad": 0.28
+    },
+    {
+      "timestamp_ns": 1800000001600000000,
+      "gt_object_id": "suspect",
+      "relative_x": 15.728328030805889,
+      "relative_y": 2.5382290958779583,
+      "position_x": 15.728328030805889,
+      "position_y": 2.5382290958779583,
+      "velocity_x": 7.593883344659527,
+      "velocity_y": 2.516532484928942,
+      "heading_rad": 0.32
+    },
+    {
+      "timestamp_ns": 1800000001800000000,
+      "gt_object_id": "suspect",
+      "relative_x": 17.613711663754497,
+      "relative_y": 3.2051588161032596,
+      "position_x": 17.613711663754497,
+      "position_y": 3.2051588161032596,
+      "velocity_x": 7.4871745894234785,
+      "velocity_y": 2.8181938662007195,
+      "heading_rad": 0.36
+    },
+    {
+      "timestamp_ns": 1800000002000000000,
+      "gt_object_id": "suspect",
+      "relative_x": 19.470917115432528,
+      "relative_y": 3.946950299855745,
+      "position_x": 19.470917115432528,
+      "position_y": 3.946950299855745,
+      "velocity_x": 7.368487952023081,
+      "velocity_y": 3.115346738469204,
+      "heading_rad": 0.4
+    },
+    {
+      "timestamp_ns": 1800000002200000000,
+      "gt_object_id": "suspect",
+      "relative_x": 21.29697325329998,
+      "relative_y": 4.7624168390018315,
+      "position_x": 21.29697325329998,
+      "position_y": 4.7624168390018315,
+      "velocity_x": 7.238013305759707,
+      "velocity_y": 3.407515720527997,
+      "heading_rad": 0.44000000000000006
+    },
+    {
+      "timestamp_ns": 1800000002400000000,
+      "gt_object_id": "suspect",
+      "relative_x": 23.088958777074144,
+      "relative_y": 5.650253861035792,
+      "position_x": 23.088958777074144,
+      "position_y": 5.650253861035792,
+      "velocity_x": 7.095959382234273,
+      "velocity_y": 3.6942334043318628,
+      "heading_rad": 0.48
+    },
+    {
+      "timestamp_ns": 1800000002600000000,
+      "gt_object_id": "suspect",
+      "relative_x": 24.844006892186837,
+      "relative_y": 6.609041016117506,
+      "position_x": 24.844006892186837,
+      "position_y": 6.609041016117506,
+      "velocity_x": 6.942553437421199,
+      "velocity_y": 3.975041102749894,
+      "heading_rad": 0.52
+    },
+    {
+      "timestamp_ns": 1800000002800000000,
+      "gt_object_id": "suspect",
+      "relative_x": 26.55930989604417,
+      "relative_y": 7.637244449329195,
+      "position_x": 26.55930989604417,
+      "position_y": 7.637244449329195,
+      "velocity_x": 6.778040888107329,
+      "velocity_y": 4.249489583367067,
+      "heading_rad": 0.56
+    },
+    {
+      "timestamp_ns": 1800000003000000000,
+      "gt_object_id": "suspect",
+      "relative_x": 28.23212366975177,
+      "relative_y": 8.733219254516083,
+      "position_x": 28.23212366975177,
+      "position_y": 8.733219254516083,
+      "velocity_x": 6.602684919277427,
+      "velocity_y": 4.517139787160283,
+      "heading_rad": 0.6
+    },
+    {
+      "timestamp_ns": 1800000003200000000,
+      "gt_object_id": "suspect",
+      "relative_x": 29.859772068119604,
+      "relative_y": 9.895212105785372,
+      "position_x": 29.859772068119604,
+      "position_y": 9.895212105785372,
+      "velocity_x": 6.41676606307434,
+      "velocity_y": 4.777563530899137,
+      "heading_rad": 0.6400000000000001
+    },
+    {
+      "timestamp_ns": 1800000003400000000,
+      "gt_object_id": "suspect",
+      "relative_x": 31.43965120092343,
+      "relative_y": 11.121364062453603,
+      "position_x": 31.43965120092343,
+      "position_y": 11.121364062453603,
+      "velocity_x": 6.220581750007423,
+      "velocity_y": 5.030344192147749,
+      "heading_rad": 0.68
+    },
+    {
+      "timestamp_ns": 1800000003600000000,
+      "gt_object_id": "suspect",
+      "relative_x": 32.96923359857365,
+      "relative_y": 12.409713542955247,
+      "position_x": 32.96923359857365,
+      "position_y": 12.409713542955247,
+      "velocity_x": 6.01444583312716,
+      "velocity_y": 5.275077375771785,
+      "heading_rad": 0.7199999999999999
+    },
+    {
+      "timestamp_ns": 1800000003800000000,
+      "gt_object_id": "suspect",
+      "relative_x": 34.44607225552757,
+      "relative_y": 13.75819946295474,
+      "position_x": 34.44607225552757,
+      "position_y": 13.75819946295474,
+      "velocity_x": 5.798688085927242,
+      "velocity_y": 5.5113715608844105,
+      "heading_rad": 0.76
+    }
+  ],
+  "assignments": [
+    {
+      "timestamp_ns": 1800000000000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000000200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000000400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000000600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000000800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000001000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000001200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000001400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000001600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000001800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000002000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000002200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000002400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000002600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000002800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000003000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000003200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000003400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000003600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1800000003800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    }
+  ],
+  "stage_latencies_ms": [
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0,
+    47.0,
+    45.0,
+    46.0
+  ]
+}

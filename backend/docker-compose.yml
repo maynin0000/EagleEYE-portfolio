@@ -1,0 +1,62 @@
+# ============================================================
+# 로컬 개발용 — 서버(api) 와 DB(db) 를 한 번에 띄운다.
+#
+#   docker compose up -d          켜기
+#   docker compose logs -f api    서버 로그 보기
+#   docker compose down           끄기 (데이터는 남는다)
+#   docker compose down -v        끄기 + DB 완전 초기화 (init 스크립트 재실행)
+# ============================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: eagleeye-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Seoul
+      PGTZ: Asia/Seoul
+    ports:
+      # 내 컴퓨터의 DB 도구(DBeaver 등)로 붙을 때 쓴다.
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      # 이름 있는 볼륨. 컨테이너를 지워도 데이터가 남는다.
+      - eagleeye_pgdata:/var/lib/postgresql/data
+      # 볼륨이 비어 있을 때(=최초 1회) 번호 순서대로 자동 실행된다.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # api 가 "DB 준비 완료"를 기다릴 수 있게 해준다.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      target: dev
+    container_name: eagleeye-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # .env 의 값을 덮어쓴다. 컨테이너끼리는 서비스 이름(db)으로 통신한다.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?schema=public
+      TZ: Asia/Seoul
+    ports:
+      - "${PORT}:3000"
+    volumes:
+      # 소스를 마운트한다. 코드를 고치면 컨테이너 안에서 자동 재시작된다.
+      - ./src:/app/src
+      - ./prisma:/app/prisma
+      # 컨테이너 안의 node_modules 를 호스트 것으로 덮어쓰지 않게 보호한다.
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  eagleeye_pgdata:

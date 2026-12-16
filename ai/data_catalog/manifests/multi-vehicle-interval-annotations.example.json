@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "intervals": [
+    {
+      "gt_object_id": "suspect",
+      "start_timestamp_ns": 1000000000,
+      "end_timestamp_ns": 2000000000,
+      "evaluable": true,
+      "visible": true
+    },
+    {
+      "gt_object_id": "suspect",
+      "start_timestamp_ns": 2000000001,
+      "end_timestamp_ns": 2500000000,
+      "evaluable": true,
+      "visible": false
+    }
+  ]
+}

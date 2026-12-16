@@ -1,0 +1,197 @@
+# eagleeye_decision 파라미터
+#
+#   ros2 run eagleeye_decision decision_node --ros-args --params-file <이 파일>
+#
+# 여기 있는 키는 전부 decision_node 가 declare_parameter 로 선언한 것과 1:1 이다.
+# 선언하지 않은 키를 적으면 조용히 무시되므로, 노드를 고칠 때 같이 고친다.
+
+/decision_node:
+  ros__parameters:
+
+    # /decision/state · /decision/target 발행 주기 (ICD §(3) 10 Hz)
+    rate_hz: 10.0
+
+    # ── 순찰 경로 — 제어 노드(control.yaml)와 같은 값을 준다 ──────
+    # 경로를 만드는 규칙은 eagleeye_common 의 route.plan_route 한 곳에 있다.
+    map_name: R_KR_PG_KIAPI
+    mgeo_dir: ''            # 비우면 EAGLEEYE_MGEO_DIR → 조상 폴더의 data/MgeoData · morai/MGeoData
+    start_link: ''          # 비우면 첫 pose 에서 진행 방향이 맞는 링크를 고른다
+
+    # ── 입력 ─────────────────────────────────────────────────
+    pose_timeout_sec: 1.0   # 인지 pose 가 이만큼 끊기면 HOLD (ABORT 는 아니다)
+
+    # ── ABORT (다른 판단보다 먼저 본다) ────────────────────────
+    abort:
+      path_offset_m: 6.0    # 경로 중심선에서 이만큼 넘게 벗어나면
+      speed_mps: 30.0       # 이 속력을 넘으면
+      geofence_m: 500.0     # SAFE-04 — 순찰 경로에서 이만큼 넘게 벗어나면 (명세 ±500 m)
+
+    # ── 경로 복귀 (RETURN) — ABORT 뒤 ───────────────────────────
+    # 선 채로 abort_hold_sec 이 지나면 RETURN 으로 경로에 다시 붙는다. 복귀 동안에는 이탈 · geofence 를
+    # 보지 않는다(일부러 경로 밖에서 돌아오는 중). 명세에 수치가 없어 정한 값이다 — patrol_fsm.ReturnRules.
+    return:
+      abort_hold_sec: 3.0       # ABORT 뒤 선 채로 이만큼 지나면 복귀 시작
+      stop_speed_mps: 0.3       # 이보다 느리면 섰다고 본다
+      max_offset_m: 30.0        # 복귀를 시작할 수 있는 최대 이탈 — 넘으면 ABORT 유지
+      max_away_m: 10.0          # 복귀 중 시작 때보다 이만큼 더 멀어지면 ABORT
+      merge_offset_m: 1.0       # 합류 — 중심선까지 이만큼 안이고 (0.5 는 복귀가 영영 안 끝난다)
+      merge_heading_deg: 15.0   # 진행 방향 차이가 이만큼 안인 채로
+      merge_hold_sec: 2.0       # 이만큼 이어지면 PATROL
+      timeout_sec: 90.0         # 이 안에 합류 못 하면 ABORT 유지
+      max_attempts: 3           # 복귀를 이만큼 해도 합류 못 하면 ABORT 유지
+
+    # ── 관찰 · 보고 (S15P21A205-102) ─────────────────────────────
+    # 명세 08 §3.7-(1) 전이와 §3.11 추종 안전 규칙. 기본값은 patrol_fsm.ObserveRules 와 같다.
+    observe:
+      observe_risk: 25.0        # PATROL → OBSERVE — 따라갈 수 있는 트랙의 위험도가 이 이상
+      report_risk: 65.0         # OBSERVE → REPORT — 위험도가 이 이상이고
+      report_after_sec: 10.0    #                    관찰이 이만큼 지났고
+      report_codes: 2           #                    서로 다른 근거가 이만큼이면
+      release_after_sec: 40.0   # OBSERVE → PATROL — 관찰이 이만큼 지났고 위험도가 observe_risk 아래면
+      lost_sec: 5.0             # SAFE-05 — 대상을 이만큼 넘게 못 따라가면 ABORT
+      max_lane_changes: 1       # SAFE-06 — 대상이 관찰 뒤 차로를 이만큼 넘게 바꾸면 추종 포기
+      cooldown_sec: 60.0        #           포기한 번호는 이만큼 다시 관찰하지 않는다
+      # SAFE-02 문턱 — **모드가 정한다**(2026-09-22). 제어 follow 와 같은 값이다.
+      safe_gap_m: 5.0           # 순찰 — 갭이 이보다 짧거나               (명세 25 → 5 · 2026-09-25)
+      safe_thw_sec: 0.4         #        차두시간이 이보다 짧은 채         (명세 1.5 → 0.4)
+      chase_safe_gap_m: 2.0     # 추적(TRACKING · HANDOVER) — 5 m 를 목표로 붙는다
+      chase_safe_thw_sec: 0.2
+      safe_violation_sec: 3.0   #           이만큼 이어지면 ABORT
+      safe_min_speed_mps: 3.0   #           자차가 이보다 느리면 세지 않는다(신호 대기 · 정체)
+
+    # ── 추적 · 인계 (S15P21A205-103) — patrol_fsm.TrackingRules ───
+    # 추적 시작 트리거는 백엔드가 정해지면 바꾼다(2026-09-15 결정). 관제 명령은 /comm/command(command.request data).
+    tracking:
+      start: auto               # auto — REPORT 뒤 auto_after_sec 에 TRACKING · command — start_command 명령을 받아야
+      auto_after_sec: 0.0
+      start_command: START_TRACKING   # 백엔드에 아직 없는 명령 — 정해지면 이름만 바꾼다
+      end_command: RETURN_TO_PATROL   # 관제 기각(OBSERVE · REPORT → PATROL) · 인계(TRACKING → HANDOVER)
+      response_timeout_sec: 120.0     # SAFE-07 — command 에서 이만큼 명령이 없으면 OBSERVE 로 하향
+      handover_sec: 3.0         # HANDOVER 에 머무는 시간 — 그 뒤 RETURN
+    event:
+      update_sec: 1.0           # TRACKING 동안 /decision/event UPDATE 간격
+
+    # ── 추적 경로 (S15P21A205-163) — chase.ChaseRules ────────────
+    # 대상이 순찰 코스를 벗어나면 대상이 있는 링크까지 경로를 다시 깔아 따라간다.
+    # 바뀐 경로는 /decision/route 로 제어 노드에 보낸다(링크 번호 목록).
+    chase:
+      enabled: true
+      ahead_links: 6            # 대상 링크 뒤로 이만큼 더 이어 둔다 — 안 하면 대상 링크 끝에서 경로가 사라진다
+      retry_sec: 1.0            # 같은 대상 링크를 이만큼 안에 다시 보면 길을 또 찾지 않는다
+
+    # ── 추종 대상 (S15P21A205-102) — target.TargetConfig ─────────
+    target:
+      range_m: 80.0             # 앞범퍼에서 경로를 따라 이만큼 안
+      max_offset_m: 5.0         # 순찰 경로에서 이만큼 안(옆 차로까지)
+      max_heading_deg: 45.0     # 진행 방향이 경로와 이만큼 안
+      ego_front_m: 3.7          # 제어 follow.ego_front_m 과 같게
+      back_m: 10.0              # 경로 최근접점을 자차 자리 뒤로 이만큼부터 찾는다
+      reattach_m: 4.0           # 대상 번호가 사라지면 예측 자리에서 이만큼 안 트랙을 같은 차로 (3 → 4)
+      reattach_sec: 3.0         #   마지막으로 본 뒤 이만큼 안에서만 (1 → 3 — 인지가 번호를 1~4 s 마다 바꾸는데
+                                #   1 s 창이면 놓치고 SAFE-05 정지가 된다, 2026-09-22 KIAPI 실측)
+      reattach_after_sec: 0.5   #   빠진 뒤 이만큼은 갈아타지 않는다 — 한 프레임 놓칠 때마다 막 생긴 레이더 번호(속도 0)로
+                                #   갈아타 제어가 브레이크를 밟았다(118 s 에 33 회)
+      min_speed_mps: 2.0        # 이보다 느린 트랙은 진행 방향을 보지 않는다
+      speed_tol_mps: 6.0        # 둘 다 움직이면 속력이 이만큼 넘게 다른 트랙으로는 잇지 않는다(옆을 지나는 느린 차)
+
+    # ── AI 점수 결합 (S15P21A205-102) — fusion.AiFusion ──────────
+    ai:
+      # final = α · 룰 + (1 − α) · 100 · AI 점수. 1.0 이면 룰 베이스만.
+      #
+      # **0.8 은 실측으로 고른 값이다**(2026-09-24 · KIAPI · tcn-sensor-0.3.0-gateB).
+      # 정상 주행하는 앞차의 AI 점수가 중앙 0.617 · 평균 0.518 · 최대 0.894 로 나온다 —
+      # 모델이 우리 센서 트랙에 맞게 보정돼 있지 않아 **정상도 높게 나온다**. 그래서 α 를
+      # 낮게 주면 지나가는 차가 전부 관찰 대상이 된다.
+      #
+      #   α      정상 차가 AI 만으로 받는 위험도(중앙/90분위/최대)   OBSERVE 문턱 25
+      #   0.2        49.4 / 62.2 / 71.5    ← 모든 차가 OBSERVE
+      #   0.6        24.7 / 31.1 / 35.8    ← 넘는다
+      #   0.7        18.5 / 23.3 / 26.8    ← 최대에서 넘는다
+      #   0.8        12.3 / 15.6 / 17.9    ← 안 넘는다
+      #
+      # 0.8 에서 AI 가 보탤 수 있는 몫은 최대 20 점이다. **AI 혼자서는 관찰도 확정도 못 연다** —
+      # 룰이 잡은 위험도를 밀어 올리는 몫이다. 지금 근거 코드도 AI 는 UNKNOWN 만 내므로
+      # (세지 않는다) 확정은 룰 코드 2종으로 열린다.
+      #
+      # **모델이 다시 보정되면 이 값을 다시 잰다.** 정상이 0.2 아래로 내려오면 α 를 낮춰
+      # AI 가 트리거를 맡을 수 있다. 표본이 24건 · 트랙 1개라 얇은 근거이기도 하다.
+      alpha: 0.8
+      fresh_sec: 1.0            # /ai/anomaly 가 이만큼 끊기면 α 1.0 으로 폴백하고 로그를 남긴다
+
+    # ── 주변 트랙 위험도 (S15P21A205-101) ─────────────────────────
+    # 명세 08 §3.7-(2) 룰 베이스 v1. 입력은 /perception/tracks 와 MGeo 차로(카메라 없이). 세는 규칙은 risk.py 머리 표.
+    # 기본값은 risk.RiskConfig · RiskWeights 와 같다. PatrolState.risk_score · target_id 에 가장 높은 트랙을 싣는다.
+    risk:
+      velocity_known_sec: 1.0   # 번호가 처음 보인 뒤 이만큼 지나야 속도를 믿는다
+      half_life_sec: 20.0       # 감쇠 반감기
+      window_sec: 20.0          # 관측 창
+      touch_margin_m: 0.9       # LANE_TOUCH — 반폭 − 이만큼 넘은 채
+      touch_sec: 0.3            #              이만큼 이어지면
+      rearm_m: 0.3              # 닿는 선에서 이만큼 더 안으로 들어와야 돌아온 것
+      straddle_sec: 4.0         # 차선에 이만큼 넘게 머물면 돌아오기 전에 센다
+      settle_sec: 0.5           # 흰 점선 너머 옆 차로 안쪽에 이만큼 머물면 차로 변경 — 그 넘음은 세지 않는다
+      swerve_amp_m: 0.3         # SWERVE — ±이만큼 너머끼리
+      swerve_sec: 2.0           #          이 시간 안에 건너가면
+      zigzag_count: 3           # ZIGZAG — SWERVE 이만큼이
+      zigzag_sec: 6.0           #          이 시간 안에
+      accel_mps2: 3.0           # HARD_BRAKE · HARD_ACCEL — 속력 기울기 문턱
+      accel_rearm_mps2: 2.0     # 이 안으로 풀려야 다시 센다
+      accel_window_sec: 1.0     # 기울기를 재는 창(최소제곱)
+      accel_sec: 0.5            # 문턱을 넘은 채 이만큼 이어지면
+      flow_dev_mps: 5.5         # FLOW_DEV — 흐름 속도와 차이가
+      flow_sec: 2.0             #            이만큼 이어지면
+      flow_repeat_sec: 10.0     #            계속되면 이 간격마다 다시
+      flow_min_tracks: 3        # 같은 방향 트랙이 이만큼 안 되면 제한속도 — 그보다 빠를 때만 센다
+      flow_heading_deg: 45.0    # 같은 방향
+      flow_fresh_sec: 0.5       # 흐름 속도에 넣는 트랙 — 이 안에 표본이 들어온 것
+      min_speed_mps: 2.0        # 이보다 느리면 움직이는 차로 보지 않는다
+      min_travel_m: 3.0         # 움직이기 시작한 자리에서 이만큼 가야
+      acquire_sec: 1.0          # 차선을 아는 차로 안쪽에 이만큼 머물러야 사건을 센다
+      smooth_sec: 0.6           # 옆 거리 저역통과 시정수
+      forget_sec: 3.0           # 이만큼 표본이 없으면 트랙을 잊는다
+      lane_search_m: 5.0        # 차로 후보를 찾는 옆 거리 — 옆 차로에 자리 잡을 때까지 원래 차로가 후보에 남게
+      weight:                   # 명세 가중치
+        lane_touch: 12.0
+        lane_cross: 22.0
+        swerve: 12.0
+        zigzag: 25.0
+        hard_brake: 10.0
+        hard_accel: 8.0
+        flow_dev: 10.0
+
+    # ── 대상 선정 기준 (S15P21A205-204) ──────────────────────
+    # rule   위험도 룰 베이스로 고른다 — 운영 기본값
+    # ahead  **시험용** — 위험도를 보지 않고 갭이 가장 작은 앞차를 대상으로 삼는다.
+    #        AI(의심 판별)가 없는 동안 추적 배관(대상 선정 → OBSERVE → FOLLOW → TRACKING →
+    #        소실 복귀)을 돌려 보기 위한 자리다. 정상 주행하는 차를 쫓으므로 시연 · 데이터
+    #        수집에는 쓰지 않는다. 켜면 기동 로그에 경고 한 줄이 나온다.
+    suspect:
+      source: rule
+      # ahead 에서 고른 트랙에 줄 위험도 바닥값. 25(OBSERVE)는 넘고 65(REPORT)는 안 넘어
+      # 기본은 OBSERVE 까지만 간다. TRACKING 까지 보려면 70 을 준다.
+      ahead_risk: 30.0
+      # ahead 후보의 최소 번호 나이. 길가 구조물도 자차가 지나가며 관측면이 바뀌면 속도가 2 m/s 넘게
+      # 튀어 잡히는데, 그런 잡음 번호는 수명 중앙값이 0.2 s 라 이 문턱을 못 넘는다(2026-09-22 KIAPI).
+      ahead_min_age_sec: 2.0
+
+    # ── 시연 추적 힌트 — demo_hint.HintRules ─────────────────
+    # 시나리오(eagleeye_scenario)가 이상주행 구간 끝에 SUSPECT **참값** 위치를 /scenario/track_hint 로 보내면
+    # 그 자리의 인지 트랙으로 관찰 문턱 없이 REPORT 에 들어가고, 다음 틱에 TRACKING 이 된다(tracking.start auto).
+    # 참값을 보는 길이라 **시연에서만 켠다** — 런치 인자 demo_hint:=true. 꺼 두면 구독도 만들지 않는다.
+    demo_hint:
+      enabled: false
+      exclusive: true       # 켜면 힌트 말고는 추적이 안 열린다 — 룰 위험도로 관찰(OBSERVE)에 들어가지 않는다(다른 차를 안 쫓는다)
+      match_m: 3.0          # 힌트 자리(속도로 민 곳)에서 이만큼 안의 트랙 — 옆 차로 중심 3.5 m 보다 좁게(옆 차를 지목하지 않는다)
+      hold_sec: 3.0         # 받은 틱에 못 고르면 이만큼 틱마다 다시 찾는다 — 인지가 한두 프레임 놓치는 사이
+      max_age_sec: 1.0      # 보낸 지 이만큼 넘은 힌트는 버린다
+      heading_deg: 45.0     # 둘 다 움직이면 진행 방향이 이만큼 안이어야 같은 차
+      min_speed_mps: 2.0    # 이보다 느리면 진행 방향을 보지 않는다
+
+    # ── 이상주행 AI 입력 (S15P21A205-205) ────────────────────
+    # 트랙별 **차선 기준** 관측값을 /decision/track_features 로 낸다. AI 가 쓰는 7 피처는
+    # 전부 차선 기준인데 /perception/tracks 는 맵 좌표만 준다 — 그 변환을 여기서 한 번만
+    # 한다. 판단 노드가 이미 같은 값을 위험도에 쓰고 있어서(risk.py), AI 가 따로 계산하면
+    # 같은 트랙을 두 곳이 다르게 본다.
+    lane_feature:
+      enabled: true
+      hz: 5.0               # AI 계약의 피처 생성 주기. 인지 트랙은 20 Hz 지만 그쪽에서 버린다

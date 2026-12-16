@@ -1,0 +1,87 @@
+# 상암 순찰 코스 표 — 관제 순찰 경로 번호(route_code) → 우리가 실제로 도는 코스(링크 chain).
+#
+# 관제는 순찰 시작 명령에 경로 번호만 싣는다. 그 번호의 주행 경로는 우리가 든다(명세 14 · eagleeye_decision/course_table.py).
+# 판단 노드가 이 표를 읽어 코스를 바꾸고, 같은 chain 을 /decision/route 로 제어 노드에 내린다.
+#
+# chain 은 **순환**이어야 한다(마지막 링크 끝 → 첫 링크 시작). 판단이 LinkMap 으로 확인하고, 안 되는 코스는 쓰지 않는다.
+# 관제 지도의 미리보기 선은 백엔드 DB(patrol_routes.preview_points)가 그린다 — 이 표와 맞추려면
+# `python3 ros2/scripts/export_courses.py --sql` 로 뽑아 백엔드 담당에게 넘긴다.
+#
+# 기동 코스로 쓰려면: ros2 launch eagleeye_bringup eagleeye.launch.py map_name:=R_KR_PR_Sangam_NoBuildings route_code:=ROUTE_A
+map_name: R_KR_PR_Sangam_NoBuildings
+courses:
+  ROUTE_A:
+    name: "상암 A — 현장 확인 순환 3.7 km"
+    start_m: 58.5
+    # 관리 페이지 저장 2026-09-26 22:30 · 링크 70 · 3260 m
+    chain:
+      - A219AS319158
+      - A219AS319162
+      - A219AS319725
+      - A219AS318716
+      - A219AS318724
+      - A219AS318732
+      - A219AS318744
+      - A219AS319743
+      - A219AS318610
+      - A219AS318618
+      - A219AS318628
+      - A219AS318640
+      - A219AS318650
+      - A219AS319762
+      - A219AS318087
+      - A219AS318093
+      - A219AS318098
+      - A219AS318105-A219AS318108
+      - A219AS318115
+      - A219AS318120
+      - A219AS318128
+      - A219AS318134
+      - A219AS319787
+      - A219AS318382
+      - A219AS318388
+      - A219AS318396-A219AS318394
+      - A219AS318402
+      - A219AS319625
+      - A219AS318412-A219AS318414
+      - A219AS319557
+      - A219AS318186
+      - A219AS318187
+      - A219AS318193
+      - A219AS318189
+      - A219AS318200
+      - A219AS318199-A219AS318198
+      - A219AS319544
+      - A219AS318664
+      - A219AS319539
+      - A219AS318670
+      - A219AS318674
+      - A219AS319533
+      - A219AS318680
+      - A219AS318684
+      - A219AS319525
+      - A219AS318961
+      - A219AS319521
+      - A219AS318963
+      - A219AS319514
+      - A219AS319026
+      - A219AS319030
+      - A219AS319031
+      - A219AS318965
+      - A219AS319508
+      - A219AS318983
+      - A219AS319684
+      - A219AS318985
+      - A219AS319696
+      - A219AS318987
+      - A219AS318988
+      - A219AS319130
+      - A219AS319134
+      - A219AS319138
+      - A219AS319702
+      - A219AS319146
+      - A219AS319147
+      - A219AS319709
+      - A219AS319151
+      - A219AS319154-A219AS319153
+      - A219AS319719

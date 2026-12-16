@@ -1,0 +1,14 @@
+#!/bin/sh
+# 머지/스쿼시 커밋에는 이슈 키를 붙이지 않는다 (commit-msg의 Merge 예외가 동작하도록)
+case "$2" in
+  merge|squash) exit 0 ;;
+esac
+
+TICKET=$(git symbolic-ref --short HEAD 2>/dev/null | grep -oE 'S15P21A205-[0-9]+')
+[ -z "$TICKET" ] && exit 0
+
+# 첫 줄만 검사한다. 파일 전체를 보면 편집기 템플릿의 "# On branch ..." 주석이나
+# -v 로 붙는 diff 안의 이슈 키까지 걸려 키가 붙지 않는다
+head -1 "$1" | grep -qE '^S15P21A205-[0-9]+ ' && exit 0
+
+sed -i.bak "1s|^|$TICKET |" "$1" && rm -f "$1.bak"

@@ -1,0 +1,115 @@
+{
+  "model_version": "tcn-sensor-0.3.0-gateB",
+  "status": "local experimental sensor candidate; not deployed",
+  "source_domain": "sensor",
+  "purpose": "sensor-derived normal-driving reconstruction baseline",
+  "dataset_id": "tcn-sensor-B",
+  "dataset_manifest": "ai/datasets/tcn-sensor-B/manifest.json (local, ignored by Git)",
+  "split_id": "road-connected-components-seed42-gateB",
+  "feature_order": [
+    "d",
+    "v_long",
+    "v_lat",
+    "a_long",
+    "a_lat",
+    "heading_error",
+    "lane_curvature"
+  ],
+  "units": [
+    "m",
+    "m/s",
+    "m/s",
+    "m/s^2",
+    "m/s^2",
+    "rad",
+    "1/m"
+  ],
+  "sample_hz": 5,
+  "input_shape": [
+    25,
+    7
+  ],
+  "output_shape": [
+    25,
+    6
+  ],
+  "scaler": {
+    "mean": [
+      0.05133514851331711,
+      16.08148956298828,
+      0.005492877215147018,
+      0.5509759187698364,
+      -0.03873045742511749,
+      -0.0038510996382683516,
+      0.0005402463721111417
+    ],
+    "scale": [
+      0.36285439133644104,
+      4.29973030090332,
+      0.42410808801651,
+      1.618341088294983,
+      1.0168113708496094,
+      0.05831189826130867,
+      0.01585875079035759
+    ]
+  },
+  "threshold": 0.7157878279685974,
+  "score_semantics": "standardized six-feature reconstruction MSE; threshold is not an abnormal-driving probability",
+  "weight_location": "ai/weights/tcn-sensor-0.3.0-gateB.pt (Git LFS when committed)",
+  "checkpoint_sha256": "1922db2bc35d3e2a1e7a25f8fb4d8d975826bf2db3b52ad5984248e0d9215527",
+  "manifest_sha256": "784e0fcd09603bfeea501502966999749643f292bffde0e7c3f6a68d4b9a2659",
+  "training_config": {
+    "model": {
+      "timesteps": 25,
+      "hidden": 32,
+      "latent": 16,
+      "kernel_size": 3,
+      "dilations": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "dropout": 0.1
+    },
+    "epochs": 300,
+    "batch_size": 64,
+    "patience": 20,
+    "learning_rate": 0.001,
+    "behavior_weight": 0.0,
+    "quantile": 0.99,
+    "seed": 42,
+    "threads": 1
+  },
+  "parameters": 28795,
+  "split_windows": {
+    "train": 5378,
+    "validation": 1701,
+    "test": 1161
+  },
+  "validation_mean_baseline_mse": 0.7021138668060303,
+  "validation_model_mse": 0.12080595642328262,
+  "calibration_is_in_sample": true,
+  "behavior_trained": false,
+  "evaluation": {
+    "threshold": 0.7157878279685974,
+    "test_windows": 1161,
+    "test_runs": 163,
+    "window_false_positive_rate": 0.03875968992248062,
+    "any_window_run_false_positive_rate": 0.13496932515337423,
+    "persistent_eligible_runs": 98,
+    "persistent_run_false_positive_rate": 0.01020408163265306,
+    "anomaly_recall": null,
+    "detection_delay": null
+  },
+  "limitations": [
+    "Candidate normal labels need review",
+    "No abnormal recall or delay measured",
+    "Right-turn test false positive rate is 32/35 windows (91.4%)",
+    "TURN persistence has only one eligible test run per side",
+    "Offline feature interpolation uses a future sample; realtime equivalence unverified",
+    "Local dataset is not versioned; preserve its manifest and source data for reproduction"
+  ],
+  "comparison_gt_version": "tcn-gt-expanded-0.1.0",
+  "comparison_note": "Same 1,898 collected normal runs and road-group assignment; different preprocessing gates and usable windows, so aggregate error rates are not a direct ranking"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "pending_development_gates",
+  "development_gates_passed": false,
+  "code_commit": null,
+  "model_sha256": null,
+  "config_sha256": null,
+  "evaluation_sha256": null,
+  "frozen_at": null
+}

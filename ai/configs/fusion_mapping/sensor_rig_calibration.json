@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "calibration_set_version": "morai-camera-lidar-rig-v1.0.0",
+  "calibration_split_id": "development-alignment-v1",
+  "source": "Shared Camera-4/Lidar3D-1 Ego-frame yaw fitted on locked development-alignment-v1 calibration batches",
+  "common_ego_yaw_correction_deg": -1.383,
+  "camera_ids": [4],
+  "lidar3d_ids": [1]
+}

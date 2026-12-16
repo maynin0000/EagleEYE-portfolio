@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "suite_id": "independent-drive-regression-v1",
+  "calibration_run_ids": [
+    "S15P21A205-47-collect-suspect-01"
+  ],
+  "minimum_independent_runs": 3,
+  "required_scenarios": [
+    "MAP-STR-01",
+    "MAP-CUR-01",
+    "MAP-ACC-01"
+  ],
+  "runs": [
+    {
+      "run_id": "replace-with-straight-run-id",
+      "scenario_id": "MAP-STR-01",
+      "split": "validation",
+      "input_path": "exports/independent/straight.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "replace-with-curve-run-id",
+      "scenario_id": "MAP-CUR-01",
+      "split": "validation",
+      "input_path": "exports/independent/curve.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    },
+    {
+      "run_id": "replace-with-accel-run-id",
+      "scenario_id": "MAP-ACC-01",
+      "split": "test",
+      "input_path": "exports/independent/accel.json",
+      "calibration_versions": {
+        "vehicle_center": "morai-center-v1.0.0",
+        "vehicle_state_filter": "morai-state-filter-v1.0.0",
+        "motion_heading": "morai-motion-heading-v1.0.0",
+        "track_reassociation": "morai-track-reassociation-v1.0.0"
+      }
+    }
+  ]
+}

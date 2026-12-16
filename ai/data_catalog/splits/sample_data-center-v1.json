@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "split_id": "sample_data-center-v1",
+  "dataset_id": "sample_data",
+  "source_run": "S15P21A205-47",
+  "vehicle_profile": "2021_Hyundai_G80",
+  "ordering": "matched LiDAR observations sorted by acquisition timestamp",
+  "calibration": {
+    "row_start_inclusive": 0,
+    "row_end_exclusive": 50,
+    "purpose": "fit radial center offset"
+  },
+  "validation": {
+    "row_start_inclusive": 50,
+    "row_end_exclusive": null,
+    "purpose": "locked holdout for relative-position MAE"
+  },
+  "leakage_rule": "Validation rows must not be used to fit or revise morai-center-v1.0.0. A new fit requires a new calibration version and split ID."
+}

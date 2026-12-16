@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "reassociation_config_version": "morai-track-reassociation-v1.0.0",
+  "policy": {
+    "max_missing_seconds": 1.0,
+    "retirement_seconds": 2.0,
+    "kinematic_reinitialization_seconds": 1.0,
+    "max_prediction_distance_m": 6.0,
+    "prediction_distance_growth_mps": 0.0,
+    "max_velocity_difference_mps": 8.0,
+    "max_heading_difference_rad": 0.7853981633974483,
+    "max_appearance_distance": 0.35,
+    "ambiguity_margin": 0.08,
+    "position_weight": 0.5,
+    "velocity_weight": 0.2,
+    "heading_weight": 0.15,
+    "appearance_weight": 0.15,
+    "same_camera_bonus": 0.2
+  }
+}

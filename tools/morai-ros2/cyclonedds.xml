@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CycloneDDS 설정 - WSL2(mirrored) 안의 ROS 2 노드가 Windows 의 MORAI SIM 과
+  같은 DDS 도메인에서 만나게 한다.
+
+  왜 필요한가:
+    WSL2 의 networkingMode=mirrored 는 유니캐스트만 미러링하고 멀티캐스트는
+    통과시키지 않는다. 2026-09-09 실측 - 239.255.0.1:7400 으로 default / Wi-Fi /
+    vEthernet 세 인터페이스에서 37 회씩 보내고 WSL 에서 0.0.0.0 과 127.0.0.1
+    양쪽으로 그룹 조인해 대기했으나 네 조합 모두 0 건이었다. (Windows 는
+    loopback 인터페이스로 멀티캐스트 송신 자체가 안 된다 - WinError 10051.)
+    반면 유니캐스트 127.0.0.1 은 양방향으로 정상이다.
+
+    DDS 의 기본 discovery(SPDP)는 멀티캐스트라서 그대로 두면 MORAI 와
+    WSL 노드가 서로를 발견하지 못한다. 그래서 멀티캐스트를 끄고 127.0.0.1 로
+    유니캐스트 discovery 를 한다. 우리 쪽만 설정하면 된다 - 우리 참여자가
+    보낸 유니캐스트 SPDP 에 MORAI 가 그 주소로 응답하면서 발견이 성립한다.
+
+  설치:
+    cp tools/morai-ros2/cyclonedds.xml ~/.cyclonedds.xml
+    echo 'export CYCLONEDDS_URI=file://$HOME/.cyclonedds.xml' >> ~/.ros_env
+    (경로 독립을 위해 홈으로 복사한다. 저장소 경로는 팀원마다 다르다.)
+
+  디버깅 - discovery 가 안 보일 때:
+    CYCLONEDDS_URI 에 아래를 덧붙이면 상세 로그가 나온다.
+      <Tracing><Category>discovery</Category><OutputFile>stderr</OutputFile></Tracing>
+-->
+<CycloneDDS xmlns="https://cdds.io/config"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+  <Domain id="any">
+    <General>
+      <!-- lo 를 먼저 둔다. 그래야 광고되는 locator 가 127.0.0.1 이 되고,
+           같은 머신의 MORAI 가 그 주소로 되돌려 보낼 수 있다.
+           presence_required=false - 없는 인터페이스는 조용히 건너뛴다. -->
+      <Interfaces>
+        <NetworkInterface name="lo" presence_required="false" multicast="false"/>
+        <NetworkInterface name="eth0" presence_required="false" multicast="false"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <!-- Peer 에 포트를 안 쓰면 참여자 인덱스 0..N 에 해당하는 포트 전부로
+           SPDP 를 보낸다. MORAI 의 인덱스를 모르므로 기본 9 보다 넉넉히 둔다. -->
+      <MaxAutoParticipantIndex>30</MaxAutoParticipantIndex>
+      <Peers>
+        <Peer address="127.0.0.1"/>
+      </Peers>
+    </Discovery>
+
+    <Internal>
+      <!-- 카메라/LiDAR 같은 큰 프레임에서 수신 버퍼가 마르지 않게 한다.
+           min 은 하드 요구조건이라 커널 상한(net.core.rmem_max, 이 머신은 8 MB)
+           을 넘기면 도메인 생성 자체가 실패한다. 그래서 한도 안에서 잡는다. -->
+      <SocketReceiveBufferSize min="1MB" max="8MB"/>
+    </Internal>
+  </Domain>
+</CycloneDDS>

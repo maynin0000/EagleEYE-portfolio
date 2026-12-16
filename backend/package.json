@@ -1,0 +1,48 @@
+{
+  "name": "eagleeye-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EagleEYE 관제 서버 — 순찰차 텔레메트리 수신, 이상주행 사건 저장, 관제 웹 실시간 중계",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "mock:logic": "tsx src/dev/runMockLogic.ts",
+    "dev": "tsx watch src/index.ts",
+    "dev:docker": "nodemon --legacy-watch --watch src --ext ts,json --exec \"tsx src/index.ts\"",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:pull": "prisma db pull",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "socket.io": "^4.8.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^20.17.10",
+    "nodemon": "^3.1.14",
+    "prisma": "^5.22.0",
+    "socket.io-client": "^4.8.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "esbuild@0.28.2": true,
+    "prisma@5.22.0": true
+  }
+}

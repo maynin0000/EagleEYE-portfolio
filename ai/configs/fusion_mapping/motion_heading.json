@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "motion_heading_config_version": "morai-motion-heading-v1.1.0",
+  "policy": {
+    "activation_speed_mps": 0.8,
+    "deactivation_speed_mps": 0.5,
+    "maximum_turn_rate_radps": 1.2,
+    "turn_rate_margin_rad": 0.15,
+    "maximum_gap_seconds": 0.6,
+    "activation_confirmations": 3,
+    "maximum_heading_hold_seconds": 0.6,
+    "recovery_confirmations": 3
+  },
+  "selection_evidence": {
+    "dataset_id": "s10-development-replay-20260921",
+    "rule": "hold a turn-rate outlier for at most 0.6 s, then require three stable candidates to recover; keep missing heading invalid",
+    "run_count": 17,
+    "heading_mae_before_deg": 6.181234372221018,
+    "heading_mae_after_deg": 3.6744737285943687,
+    "heading_p95_before_deg": 20.048581214132135,
+    "heading_p95_after_deg": 12.664007100323873,
+    "valid_heading_before": 1580,
+    "valid_heading_after": 1576,
+    "independent_final_test": false
+  }
+}

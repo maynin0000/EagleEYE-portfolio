@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MORAI SIM(Windows) 쪽 CycloneDDS 설정 — WSL 의 ROS 2 노드가 찾을 수 있게 한다.
+
+  왜 필요한가 (2026-09-14 실측)
+
+    WSL2 mirrored 모드는 Windows 와 **포트 네임스페이스를 공유한다.** MORAI 가
+    0.0.0.0:7400 을 잡고 있으면 WSL 쪽 CycloneDDS 는 같은 포트를 바인딩하지
+    못하고 이렇게 죽는다.
+
+        ddsi_udp_create_conn: failed to bind to ANY:7400: address in use
+
+    7400 은 SPDP 멀티캐스트 포트다. 즉 **WSL 쪽은 멀티캐스트 디스커버리를 쓸 수
+    없다.** 유니캐스트로 찾아야 하는데, 유니캐스트 SPDP 는 참여자 인덱스에서
+    포트가 결정된다(7400 + 10 + 2*index). 그런데 MORAI 의 CycloneDDS 는 기본값
+    에서 인덱스를 고정하지 않아 임의 포트(실측 55238 · 55239)를 쓴다. 임의 포트는
+    상대가 알아낼 방법이 없다.
+
+    그래서 **SIM 쪽 참여자 인덱스를 고정한다.** 고정하면 유니캐스트 포트가
+    7410 · 7411 로 정해지고, WSL 쪽이 127.0.0.1 로 SPDP 를 보내 찾을 수 있다.
+
+  반드시 지킬 것 — 인터페이스는 지정하지 않는다
+
+    TROUBLESHOOTING.md §3-4 — SIM 에 `<Interfaces>` 나
+    `<NetworkInterfaceAddress>` 를 주면 두 문법 모두 노드 생성이 실패한다
+    (`RuntimeError ... rcl/node.c:264`). `ParticipantIndex` 와 `Peers` 만 있는
+    최소 설정은 통과한다. 이 파일이 그 최소 설정이다.
+
+  쓰는 법 (Windows PowerShell, 관리자 권한 불필요)
+
+    [Environment]::SetEnvironmentVariable('RMW_IMPLEMENTATION','rmw_cyclonedds_cpp','User')
+    [Environment]::SetEnvironmentVariable('CYCLONEDDS_URI',
+      'file://C:/Users/SSAFY/workspace/S15P21A205/tools/morai-ros2/sim-cyclonedds.xml','User')
+
+    그 다음 **MoraiLauncher_Win 을 완전히 종료하고 다시 켠다.** 환경변수는
+    프로세스가 뜰 때 부모에게서 물려받으므로 런처까지 새로 띄워야 한다.
+
+  확인
+
+    Get-NetUDPEndpoint -OwningProcess (Get-Process Simulator).Id |
+      Select-Object LocalAddress, LocalPort | Sort-Object LocalPort
+
+    7400 · 7401 에 더해 **7410 · 7411** 이 보이면 인덱스가 고정된 것이다.
+    노드 생성이 실패하면 Player.log 에 RuntimeError 가 남는다 — 그러면 이 설정을
+    빼고 §3-4 로 돌아간다.
+
+  되돌리기
+
+    [Environment]::SetEnvironmentVariable('CYCLONEDDS_URI',$null,'User')
+-->
+<CycloneDDS xmlns="https://cdds.io/config"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+  <Domain id="any">
+    <Discovery>
+      <!-- 인덱스를 고정해 유니캐스트 SPDP 포트를 7410 · 7411 로 정한다.
+           WSL 쪽은 이 포트를 127.0.0.1 로 두드려 SIM 을 찾는다.
+           WSL 쪽 노드는 5 이상을 쓰므로(eagleeye_control/dds_env.py) 겹치지 않는다. -->
+      <ParticipantIndex>0</ParticipantIndex>
+      <!-- WSL 노드가 쓰는 인덱스 범위까지 SIM 도 두드리게 한다. -->
+      <MaxAutoParticipantIndex>30</MaxAutoParticipantIndex>
+      <!-- 유니캐스트만 쓰면 상대를 우연히 만나지 못한다. SPDP 재공지를 자주 한다. -->
+      <SPDPInterval>2s</SPDPInterval>
+      <Peers>
+        <Peer address="127.0.0.1"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>

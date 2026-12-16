@@ -1,0 +1,780 @@
+{
+  "fixture_version": 1,
+  "scenario_id": "MAP-OCC-01",
+  "description": "게이트 실패 경로 검증용. Fusion ID가 4회 바뀌어 SIM-03 기준을 넘긴다",
+  "construction": "MAP-OCC-01 baseline과 동일하나 결측 없이 Fusion ID를 4주기마다 교체한다. exit code 1 검증 전용이며 회귀 기준선이 아니다.",
+  "expected": {
+    "passed": false
+  },
+  "estimate_count": 20,
+  "estimate_timestamps_ns": [
+    1700000000000000000,
+    1700000000200000000,
+    1700000000400000000,
+    1700000000600000000,
+    1700000000800000000,
+    1700000001000000000,
+    1700000001200000000,
+    1700000001400000000,
+    1700000001600000000,
+    1700000001800000000,
+    1700000002000000000,
+    1700000002200000000,
+    1700000002400000000,
+    1700000002600000000,
+    1700000002800000000,
+    1700000003000000000,
+    1700000003200000000,
+    1700000003400000000,
+    1700000003600000000,
+    1700000003800000000
+  ],
+  "estimates": [
+    {
+      "timestamp_ns": 1700000000000000000,
+      "track_id": 1,
+      "relative_x": 0.12000000000000455,
+      "relative_y": 0.0,
+      "position_x": 100.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000200000000,
+      "track_id": 1,
+      "relative_x": 2.1200000000000045,
+      "relative_y": 0.0,
+      "position_x": 102.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000400000000,
+      "track_id": 1,
+      "relative_x": 4.1200000000000045,
+      "relative_y": 0.0,
+      "position_x": 104.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000600000000,
+      "track_id": 1,
+      "relative_x": 6.1200000000000045,
+      "relative_y": 0.0,
+      "position_x": 106.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000800000000,
+      "track_id": 2,
+      "relative_x": 8.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 108.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001000000000,
+      "track_id": 2,
+      "relative_x": 10.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 110.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001200000000,
+      "track_id": 2,
+      "relative_x": 12.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 112.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001400000000,
+      "track_id": 2,
+      "relative_x": 14.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 114.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001600000000,
+      "track_id": 3,
+      "relative_x": 16.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 116.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001800000000,
+      "track_id": 3,
+      "relative_x": 18.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 118.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002000000000,
+      "track_id": 3,
+      "relative_x": 20.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 120.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002200000000,
+      "track_id": 3,
+      "relative_x": 22.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 122.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002400000000,
+      "track_id": 4,
+      "relative_x": 24.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 124.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002600000000,
+      "track_id": 4,
+      "relative_x": 26.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 126.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002800000000,
+      "track_id": 4,
+      "relative_x": 28.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 128.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003000000000,
+      "track_id": 4,
+      "relative_x": 30.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 130.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003200000000,
+      "track_id": 5,
+      "relative_x": 32.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 132.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003400000000,
+      "track_id": 5,
+      "relative_x": 34.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 134.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003600000000,
+      "track_id": 5,
+      "relative_x": 36.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 136.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003800000000,
+      "track_id": 5,
+      "relative_x": 38.120000000000005,
+      "relative_y": 0.0,
+      "position_x": 138.12,
+      "position_y": 0.0,
+      "velocity_x": 10.25,
+      "velocity_y": 0.0
+    }
+  ],
+  "ground_truth": [
+    {
+      "timestamp_ns": 1700000000050000000,
+      "relative_x": 0.5,
+      "relative_y": 0.0,
+      "position_x": 100.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000150000000,
+      "relative_x": 1.5,
+      "relative_y": 0.0,
+      "position_x": 101.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000250000000,
+      "relative_x": 2.5,
+      "relative_y": 0.0,
+      "position_x": 102.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000350000000,
+      "relative_x": 3.5,
+      "relative_y": 0.0,
+      "position_x": 103.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000450000000,
+      "relative_x": 4.5,
+      "relative_y": 0.0,
+      "position_x": 104.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000550000000,
+      "relative_x": 5.5,
+      "relative_y": 0.0,
+      "position_x": 105.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000650000000,
+      "relative_x": 6.5,
+      "relative_y": 0.0,
+      "position_x": 106.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000750000000,
+      "relative_x": 7.5,
+      "relative_y": 0.0,
+      "position_x": 107.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000850000000,
+      "relative_x": 8.5,
+      "relative_y": 0.0,
+      "position_x": 108.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000000950000000,
+      "relative_x": 9.5,
+      "relative_y": 0.0,
+      "position_x": 109.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001050000000,
+      "relative_x": 10.5,
+      "relative_y": 0.0,
+      "position_x": 110.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001150000000,
+      "relative_x": 11.5,
+      "relative_y": 0.0,
+      "position_x": 111.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001250000000,
+      "relative_x": 12.5,
+      "relative_y": 0.0,
+      "position_x": 112.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001350000000,
+      "relative_x": 13.5,
+      "relative_y": 0.0,
+      "position_x": 113.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001450000000,
+      "relative_x": 14.5,
+      "relative_y": 0.0,
+      "position_x": 114.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001550000000,
+      "relative_x": 15.5,
+      "relative_y": 0.0,
+      "position_x": 115.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001650000000,
+      "relative_x": 16.5,
+      "relative_y": 0.0,
+      "position_x": 116.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001750000000,
+      "relative_x": 17.5,
+      "relative_y": 0.0,
+      "position_x": 117.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001850000000,
+      "relative_x": 18.5,
+      "relative_y": 0.0,
+      "position_x": 118.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000001950000000,
+      "relative_x": 19.5,
+      "relative_y": 0.0,
+      "position_x": 119.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002050000000,
+      "relative_x": 20.5,
+      "relative_y": 0.0,
+      "position_x": 120.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002150000000,
+      "relative_x": 21.5,
+      "relative_y": 0.0,
+      "position_x": 121.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002250000000,
+      "relative_x": 22.5,
+      "relative_y": 0.0,
+      "position_x": 122.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002350000000,
+      "relative_x": 23.5,
+      "relative_y": 0.0,
+      "position_x": 123.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002450000000,
+      "relative_x": 24.5,
+      "relative_y": 0.0,
+      "position_x": 124.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002550000000,
+      "relative_x": 25.5,
+      "relative_y": 0.0,
+      "position_x": 125.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002650000000,
+      "relative_x": 26.5,
+      "relative_y": 0.0,
+      "position_x": 126.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002750000000,
+      "relative_x": 27.5,
+      "relative_y": 0.0,
+      "position_x": 127.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002850000000,
+      "relative_x": 28.5,
+      "relative_y": 0.0,
+      "position_x": 128.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000002950000000,
+      "relative_x": 29.5,
+      "relative_y": 0.0,
+      "position_x": 129.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003050000000,
+      "relative_x": 30.5,
+      "relative_y": 0.0,
+      "position_x": 130.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003150000000,
+      "relative_x": 31.5,
+      "relative_y": 0.0,
+      "position_x": 131.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003250000000,
+      "relative_x": 32.5,
+      "relative_y": 0.0,
+      "position_x": 132.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003350000000,
+      "relative_x": 33.5,
+      "relative_y": 0.0,
+      "position_x": 133.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003450000000,
+      "relative_x": 34.5,
+      "relative_y": 0.0,
+      "position_x": 134.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003550000000,
+      "relative_x": 35.5,
+      "relative_y": 0.0,
+      "position_x": 135.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003650000000,
+      "relative_x": 36.5,
+      "relative_y": 0.0,
+      "position_x": 136.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003750000000,
+      "relative_x": 37.5,
+      "relative_y": 0.0,
+      "position_x": 137.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003850000000,
+      "relative_x": 38.5,
+      "relative_y": 0.0,
+      "position_x": 138.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000003950000000,
+      "relative_x": 39.5,
+      "relative_y": 0.0,
+      "position_x": 139.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000004050000000,
+      "relative_x": 40.5,
+      "relative_y": 0.0,
+      "position_x": 140.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    },
+    {
+      "timestamp_ns": 1700000004150000000,
+      "relative_x": 41.5,
+      "relative_y": 0.0,
+      "position_x": 141.5,
+      "position_y": 0.0,
+      "velocity_x": 10.0,
+      "velocity_y": 0.0,
+      "heading_rad": 0.0
+    }
+  ],
+  "assignments": [
+    {
+      "timestamp_ns": 1700000000000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1700000000200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1700000000400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1700000000600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 1
+    },
+    {
+      "timestamp_ns": 1700000000800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 2
+    },
+    {
+      "timestamp_ns": 1700000001000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 2
+    },
+    {
+      "timestamp_ns": 1700000001200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 2
+    },
+    {
+      "timestamp_ns": 1700000001400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 2
+    },
+    {
+      "timestamp_ns": 1700000001600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 3
+    },
+    {
+      "timestamp_ns": 1700000001800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 3
+    },
+    {
+      "timestamp_ns": 1700000002000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 3
+    },
+    {
+      "timestamp_ns": 1700000002200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 3
+    },
+    {
+      "timestamp_ns": 1700000002400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 4
+    },
+    {
+      "timestamp_ns": 1700000002600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 4
+    },
+    {
+      "timestamp_ns": 1700000002800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 4
+    },
+    {
+      "timestamp_ns": 1700000003000000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 4
+    },
+    {
+      "timestamp_ns": 1700000003200000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 5
+    },
+    {
+      "timestamp_ns": 1700000003400000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 5
+    },
+    {
+      "timestamp_ns": 1700000003600000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 5
+    },
+    {
+      "timestamp_ns": 1700000003800000000,
+      "gt_object_id": "suspect",
+      "fusion_track_id": 5
+    }
+  ],
+  "stage_latencies_ms": [
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0,
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0,
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0,
+    40.0,
+    45.0,
+    50.0,
+    55.0,
+    60.0
+  ]
+}

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  WSL2(mirrored) ↔ Windows MORAI 사이에서 ROS 2 토픽을 흐르게 하는 설정.
+
+  왜 필요한가 —
+    mirrored 네트워크 모드는 WSL 과 Windows 가 네트워크 네임스페이스를 공유한다.
+    MORAI(Windows)가 DDS 디스커버리 멀티캐스트 포트 7400 을 먼저 잡고 있어서,
+    WSL 쪽 DDS 가 같은 포트를 바인딩하지 못하고 디스커버리가 통째로 실패한다.
+    ss -ulnp 로 보면 7400 을 잡은 리눅스 프로세스가 없는데도 "in use" 로 나온다.
+
+  해법 —
+    멀티캐스트를 끄고 유니캐스트 피어만 쓴다. 7400 을 바인딩할 필요가 없어진다.
+
+  사용법 —
+    export CYCLONEDDS_URI=file:///<이 파일의 절대경로>
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export ROS_DOMAIN_ID=0        # MORAI 26.R1.H3 실측. 205 로 두면 안 보인다
+
+  주의 — Peer 주소는 이 PC 기준이다. 다른 PC 에서는 Windows 호스트 IP 로 바꾼다.
+-->
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain id="any">
+    <General>
+      <!--
+        인터페이스를 eth0 로 못박는다. autodetermine 으로 두면 WSL 의 lo 에 붙은
+        10.255.255.254 를 대표 로케이터로 광고하는데, 그 주소는 Windows 에서
+        도달할 수 없다. 디스커버리(SPDP)는 성공하지만 MORAI 가 데이터를 그리로
+        보내서 토픽이 한 건도 도착하지 않는다. 증상이 "연결은 됐는데 값이 안 옴"
+        이라 원인을 찾기 어렵다.
+      -->
+      <Interfaces>
+        <NetworkInterface name="eth0" priority="default" multicast="false"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+      <!-- 조각 크기를 MTU 안에 두어 IP 단편화를 피한다.
+           이 둘은 Internal 에서 General 로 옮겨졌다. Internal 아래 두면
+           기동할 때마다 "setting moved to" 경고가 뜬다.
+
+           **MaxMessageSize 를 MTU 아래로 둔다.** FragmentSize 만 1344B 로 줄여도
+           소용이 없다 — CycloneDDS 는 그 조각들을 MaxMessageSize 까지 한 UDP
+           데이터그램에 몰아 담는다. 65500B 로 두면 eth0(MTU 1500)에서 IP 가
+           44조각으로 다시 쪼개고, 이 환경은 그 재조립을 못 한다.
+
+           실측 (mirrored 모드, /proc/net/snmp) —
+             ReasmReqds 17020 · ReasmOKs 0 · ReasmFails 9684 · ReasmTimeout 8861
+           조각난 데이터그램이 **한 건도** 재조립되지 않는다. 증상은 크기로
+           갈린다. GPS·IMU 는 한 패킷에 들어가 멀쩡하고, LiDAR·레이더·카메라는
+           통째로 사라진다. 발행 쪽은 정상이라 "브리지는 수신 중인데 구독자는
+           0건" 으로 보인다. -->
+      <FragmentSize>1344B</FragmentSize>
+      <MaxMessageSize>1400B</MaxMessageSize>
+    </General>
+    <Discovery>
+      <!--
+        ParticipantIndex 를 고정한다. auto 로 두면 index 1(포트 7412/7413)을 잡는데,
+        그건 MORAI 가 쓰는 포트다. mirrored 모드는 Windows 와 포트 네임스페이스를
+        공유하므로 리눅스 쪽에서는 비어 보이지만 실제로는 충돌한다.
+        충돌하면 SPDP(참여자 발견)까지는 되고 SEDP(엔드포인트 정보)가 오지 않아
+        "토픽 목록엔 보이는데 구독하면 한 건도 안 들어오는" 증상이 된다.
+        index 5 → 메타 7420 / 데이터 7421.
+      -->
+      <ParticipantIndex>5</ParticipantIndex>
+      <!--
+        주의 — 이 값은 프로세스마다 달라야 한다. 고정값이라 이 파일만 쓰면
+        노드가 **한 대만** 뜬다. 두 번째는 이렇게 죽는다.
+
+          rtps_init: failed to create unicast sockets for domain 0
+                     participant index 5 (ports 7420, 7421)
+          rmw_create_node: failed to create domain, error Error
+
+        메시지에 포트 충돌이라는 단서가 없어서 원인을 찾기 어렵다.
+        각 노드가 기동할 때 eagleeye_control/dds_env.py 로 자기 번호를
+        인라인 XML 로 덮어쓴다 — 브리지 5 · 계기판 6 · 주행 7.
+      -->
+      <MaxAutoParticipantIndex>30</MaxAutoParticipantIndex>
+      <!-- 유니캐스트만 쓰면 상대를 "우연히" 만나지 못한다. 기본 30초인 SPDP
+           재공지 주기를 줄여야 노드 기동 직후에 안정적으로 붙는다. -->
+      <SPDPInterval>2s</SPDPInterval>
+      <Peers>
+        <Peer address="127.0.0.1"/>
+        <Peer address="172.31.128.1"/>
+        <Peer address="70.12.246.202"/>
+      </Peers>
+    </Discovery>
+    <Internal>
+      <!--
+        대용량 토픽(카메라 CompressedImage · LiDAR PointCloud2 · Radar) 수신용.
+        기본 버퍼로는 조각난 UDP 패킷이 조용히 드롭되어, 같은 센서의 작은
+        토픽(/camera/image/compressed/info)은 오는데 본체는 0건인 증상이 난다.
+
+        MinimumSocketReceiveBufferSize 는 구 문법이라 무시된다(기동 시 경고).
+        커널 rmem_max(4 MB)를 넘게 요청하면 그 값으로 잘리므로 4 MB 로 맞춘다.
+      -->
+      <SocketReceiveBufferSize min="4MB"/>
+      <!--
+        BEST_EFFORT 는 재전송이 없어 조각 하나만 잃어도 표본 전체를 버린다.
+        동시에 재조립 중인 표본 수가 기본 4 라, LiDAR·카메라처럼 표본 하나가
+        수백 조각인 토픽은 조각이 섞여 들어오면 앞 표본이 밀려나며 전멸한다.
+        증상: 같은 센서의 작은 토픽(.../info)은 오는데 본체는 0 건.
+      -->
+      <DefragUnreliableMaxSamples>64</DefragUnreliableMaxSamples>
+      <DefragReliableMaxSamples>64</DefragReliableMaxSamples>
+      <!-- 큰 표본이 재전송을 기다리다 밀리지 않게 워터마크를 올린다 -->
+      <Watermarks><WhcHigh>4MB</WhcHigh></Watermarks>
+    </Internal>
+  </Domain>
+</CycloneDDS>

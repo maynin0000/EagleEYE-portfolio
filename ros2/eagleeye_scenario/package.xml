@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_scenario</name>
+  <version>0.1.0</version>
+  <description>이상주행 탐지 AI 데이터 수집용 시나리오 운용. 로컬 웹 관리 페이지로 SUSPECT 경로·이상주행 주입·환경·추적 간격을 지정하고, 참값 기반 자율주행 노드가 SUSPECT 를 몬다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <!-- PATROL 순찰 루트 편집기가 판단의 코스 표 · 받는 규칙을 그대로 쓴다 (runtime/patrol_courses.py) -->
+  <exec_depend>eagleeye_common</exec_depend>
+  <exec_depend>eagleeye_decision</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- 관제 연동(runtime/control_link.py)의 python-socketio 는 rosdep 키가 없어 pip 으로 깐다(eagleeye_comm 과 같다).
+       없으면 연동만 못 켜고 노드는 뜬다. -->
+  <!-- launch/stack.launch.py 가 순찰 통합 launch 를 그대로 include 한다 -->
+  <exec_depend>eagleeye_bringup</exec_depend>
+  <!-- 추적 카드가 판단 상태 · 인지 트랙을 구독한다(runtime/tracking_view.py). 없으면 카드만 빈다 -->
+  <exec_depend>eagleeye_msgs</exec_depend>
+
+  <!-- suspect_driver 만 쓴다. 전송 경계 한 곳에서만 import 한다 -->
+  <depend>morai_ros2_msgs</depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

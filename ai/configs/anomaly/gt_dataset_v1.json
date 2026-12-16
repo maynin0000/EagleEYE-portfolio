@@ -1,0 +1,11 @@
+{
+  "trim_start_s": 2.0,
+  "trim_end_s": 2.0,
+  "min_speed_kph": 5.0,
+  "max_source_gap_ms": 100.0,
+  "max_alignment_ms": 50.0,
+  "max_lane_distance_m": 2.0,
+  "max_heading_error_deg": 60.0,
+  "warmup_s": 1.0,
+  "seed": 42
+}

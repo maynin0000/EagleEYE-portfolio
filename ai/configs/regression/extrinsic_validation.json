@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "validation_config_version": "morai-extrinsic-validation-v1.0.0",
+  "min_correspondence_count": 9,
+  "min_populated_distance_bands": 2,
+  "max_horizontal_abs_mean_px": 3.0,
+  "max_horizontal_abs_p95_px": 5.0,
+  "min_inside_bbox_ratio": 0.8,
+  "min_overlay_frames": 9,
+  "independent_sources": [
+    "manual_landmark",
+    "calibration_target",
+    "gt_3d_box"
+  ]
+}

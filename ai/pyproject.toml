@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eagleeye-ai"
+version = "0.1.0"
+description = "EagleEye AI training, preprocessing, and evaluation core"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+anomaly = ["torch>=2.6,<3"]
+# Sensor preprocessing (camera tracking + LiDAR fusion). Install the CUDA torch/
+# torchvision pair from the PyTorch index first; PyPI would replace it with a CPU build.
+detection = ["ultralytics>=8.3,<9", "opencv-python>=4.9", "torchvision>=0.21"]
+test = ["pytest>=8,<10"]
+realtime = ["ultralytics>=8.3,<9", "opencv-python>=4.5,<5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

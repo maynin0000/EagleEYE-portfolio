@@ -1,0 +1,36 @@
+// Jenkins job: Pipeline from SCM, branch */develop, script path backend/Jenkinsfile.
+// The job runs on the EC2 host. Never expose the production env file in Jenkins logs.
+pipeline {
+  agent any
+  options {
+    disableConcurrentBuilds()
+    skipDefaultCheckout(true)
+    timestamps()
+    timeout(time: 30, unit: 'MINUTES')
+  }
+  triggers { pollSCM('H/5 * * * *') }
+  stages {
+    stage('Checkout develop') {
+      steps {
+        checkout scm
+        sh '''#!/bin/sh
+          set -eu
+          test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/develop)"
+          git status --short
+        '''
+      }
+    }
+    stage('Build and deploy app') {
+      steps {
+        sh '''#!/bin/bash
+          set -euo pipefail
+          bash backend/docker/jenkins-deploy.sh "$GIT_COMMIT" "$WORKSPACE"
+        '''
+      }
+    }
+  }
+  post {
+    success { echo 'API, frontend, and HTTPS checks passed.' }
+    failure { echo 'Deployment failed. Read the stage log and check the live service; follow backend/JENKINS.md for rollback.' }
+  }
+}

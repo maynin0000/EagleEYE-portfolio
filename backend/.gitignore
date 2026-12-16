@@ -1,0 +1,4 @@
+# Keep only the non-secret production template under version control.
+!.env.production.example
+backups/
+.deploy-test/

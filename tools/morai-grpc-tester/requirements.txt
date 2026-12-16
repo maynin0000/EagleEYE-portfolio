@@ -1,0 +1,9 @@
+# MORAI SIM gRPC 메시지 테스터
+grpcio>=1.50
+protobuf>=4.21
+
+# .proto 디렉터리를 직접 컴파일해 쓸 때만 필요 (app.py --proto-dir)
+grpcio-tools>=1.50
+
+# 서버 리플렉션으로 디스크립터를 받아올 때만 필요 (app.py --reflection)
+# grpcio-reflection>=1.50

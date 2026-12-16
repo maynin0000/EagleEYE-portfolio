@@ -1,0 +1,171 @@
+{
+  "model_version": "tcn-gt-0.1.0",
+  "status": "local experimental GT-only checkpoint; not deployed",
+  "source_domain": "gt",
+  "training_commit": "f750fe2275ac4d4d991b69bbeb22514215bf5e06",
+  "evaluation_commit": "b76ebae1be9c1380525dbd7998022ca13644adb2",
+  "dataset_id": "tcn-gt-clean-v1",
+  "dataset_catalog": "ai/data_catalog/manifests/tcn-gt-clean-v1.json",
+  "split_id": "road-connected-components-seed42-v1",
+  "scaler_id": "tcn-gt-0.1.0-train-frames",
+  "scaler": {
+    "mean": [
+      -0.45430609583854675,
+      13.579401016235352,
+      -0.017556803300976753,
+      0.8561150431632996,
+      -0.29356247186660767,
+      0.01855340786278248,
+      -0.0035395531449466944
+    ],
+    "scale": [
+      0.49180763959884644,
+      3.525655746459961,
+      0.42210453748703003,
+      1.3192113637924194,
+      1.5005900859832764,
+      0.04357288032770157,
+      0.021090349182486534
+    ]
+  },
+  "feature_order": [
+    "d",
+    "v_long",
+    "v_lat",
+    "a_long",
+    "a_lat",
+    "heading_error",
+    "lane_curvature"
+  ],
+  "units": [
+    "m",
+    "m/s",
+    "m/s",
+    "m/s^2",
+    "m/s^2",
+    "rad",
+    "1/m"
+  ],
+  "sample_hz": 5,
+  "input_shape": [
+    25,
+    7
+  ],
+  "output_shape": [
+    25,
+    6
+  ],
+  "parameters": 28795,
+  "checkpoint_location": "ai/weights/tcn-gt-0.1.0.pt (Git LFS)",
+  "checkpoint_sha256": "102b7f5d61c0616ce05aabc7cbdab9eb987697b310090c566d6fdf3812a534a7",
+  "manifest_sha256": "ec99ad7abc8958e95e8c9fc5c71a33477bfae92b0b178a9651636d0455676d66",
+  "training_config": {
+    "model": {
+      "timesteps": 25,
+      "hidden": 32,
+      "latent": 16,
+      "kernel_size": 3,
+      "dilations": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "dropout": 0.1
+    },
+    "epochs": 100,
+    "batch_size": 64,
+    "patience": 15,
+    "learning_rate": 0.001,
+    "behavior_weight": 0.0,
+    "quantile": 0.99,
+    "seed": 42,
+    "threads": 1
+  },
+  "torch_version": "2.14.0+cpu",
+  "device": "cpu",
+  "epochs_completed": 100,
+  "best_epoch": 100,
+  "validation_mean_baseline_mse": 0.8394180536270142,
+  "validation_model_mse": 0.31324413418769836,
+  "calibration_is_in_sample": true,
+  "behavior_trained": false,
+  "evaluation": {
+    "model_version": "tcn-gt-0.1.0",
+    "source_domain": "gt",
+    "label_caveat": "disturbance NONE candidate normal; review required",
+    "threshold": 3.2682790756225586,
+    "test_windows": 247,
+    "test_runs": 40,
+    "window_false_positive_rate": 0.004048582995951417,
+    "any_window_run_false_positive_rate": 0.025,
+    "persistent_eligible_runs": 24,
+    "persistent_run_false_positive_rate": 0.0,
+    "score_quantiles": {
+      "p50": 0.05922290310263634,
+      "p95": 0.9936774969100951,
+      "p99": 1.45983998298645
+    },
+    "mean_standardized_feature_mse": {
+      "d": 0.18197314418910773,
+      "v_long": 0.029258174586075884,
+      "v_lat": 0.35793730012128916,
+      "a_long": 0.23549906923039723,
+      "a_lat": 0.12201240731967399,
+      "heading_error": 0.5127687202556802
+    },
+    "by_kind": {
+      "LEFT": {
+        "runs": 8,
+        "windows": 10,
+        "window_false_positive_rate": 0.0,
+        "any_window_run_false_positive_rate": 0.0,
+        "persistent_eligible_runs": 0,
+        "persistent_run_false_positive_rate": null
+      },
+      "RIGHT": {
+        "runs": 14,
+        "windows": 84,
+        "window_false_positive_rate": 0.0,
+        "any_window_run_false_positive_rate": 0.0,
+        "persistent_eligible_runs": 11,
+        "persistent_run_false_positive_rate": 0.0
+      },
+      "STRAIGHT": {
+        "runs": 18,
+        "windows": 153,
+        "window_false_positive_rate": 0.006535947712418301,
+        "any_window_run_false_positive_rate": 0.05555555555555555,
+        "persistent_eligible_runs": 13,
+        "persistent_run_false_positive_rate": 0.0
+      }
+    },
+    "benchmark_batch1": {
+      "device": "cpu",
+      "threads": 1,
+      "batch_size": 1,
+      "repeats": 30,
+      "median_ms": 0.892850017407909,
+      "p95_ms": 1.532149994454812
+    },
+    "benchmark_batch5": {
+      "device": "cpu",
+      "threads": 1,
+      "batch_size": 5,
+      "repeats": 30,
+      "median_ms": 1.181999992695637,
+      "p95_ms": 2.4131300102453666
+    },
+    "anomaly_recall": null,
+    "detection_delay": null,
+    "note": "No abnormal examples: recall/delay cannot be measured; persistence rule is offline diagnostic only"
+  },
+  "limitations": [
+    "Candidate normal labels need manual review",
+    "No abnormal recall or delay measured",
+    "Left-turn holdout has only 10 windows and no run eligible for 3-of-5 persistence",
+    "Overlapping windows are correlated",
+    "GT heading/distance filters exclude some potential actual abnormal motion; do not reuse as runtime anomaly rejection",
+    "GT offline interpolation is not a realtime sensor preprocessing contract"
+  ]
+}

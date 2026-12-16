@@ -1,0 +1,19 @@
+# BoT-SORT configuration for the moving MORAI patrol-car camera.
+# Keep the tracker alive across short detector dropouts and use detector
+# appearance features to re-associate cars after brief occlusion.
+
+tracker_type: botsort
+track_high_thresh: 0.25
+track_low_thresh: 0.10
+new_track_thresh: 0.35
+track_buffer: 90
+match_thresh: 0.80
+fuse_score: true
+
+# The camera is mounted on a moving Ego vehicle.
+gmc_method: sparseOptFlow
+
+proximity_thresh: 0.50
+appearance_thresh: 0.80
+with_reid: true
+model: auto

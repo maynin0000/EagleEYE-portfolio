@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "regression_config_version": "morai-scenario-regression-v1.1.0",
+  "source": "S15P21A205-158. Multi-object GT evaluation and straight, curve, acceleration, and five-track synthetic baselines were added. Gate values remain initial values until dedicated holdout runs are collected.",
+  "id_switch_basis": "fusion_track_id",
+  "latency_scope": "fusion_mapping pipeline stage only",
+  "unverified_requirements": {
+    "NFR-01": "sensor-to-control end-to-end latency spans the control node and cannot be measured from this harness",
+    "NFR-TRACK-5": "the five-track fixture verifies evaluation semantics only; live 5 Hz throughput still requires a dedicated MORAI run"
+  },
+  "default_gates": {
+    "position_mae_m": 0.3,
+    "position_p95_m": 0.6,
+    "speed_mae_mps": 0.5,
+    "speed_p95_mps": 1.0,
+    "max_fusion_id_switches": 2,
+    "min_mapping_rate": 0.8,
+    "max_stage_latency_p95_ms": 200.0
+  },
+  "gate_rationale": {
+    "position_mae_m": "morai-state-filter-v1.0.0 validation 0.1827 m 대비 여유",
+    "position_p95_m": "MAE gate의 2배",
+    "speed_mae_mps": "morai-state-filter-v1.0.0 validation 0.4095 m/s 대비 여유",
+    "speed_p95_mps": "MAE gate의 2배",
+    "max_fusion_id_switches": "requirement SIM-03",
+    "min_mapping_rate": "초기값. 실제 run 수집 후 조정",
+    "max_stage_latency_p95_ms": "AI 계약의 5 Hz 출력 주기 1회분"
+  },
+  "scenarios": [
+    {
+      "scenario_id": "MAP-OCC-01",
+      "name": "occlusion",
+      "description": "대상 차량이 일시적으로 가려져 Camera Tracking ID가 바뀌는 구간",
+      "requirements": ["SIM-03"],
+      "exercises": ["track_reassociation", "track_filter"],
+      "gate_overrides": {
+        "min_mapping_rate": 0.6
+      },
+      "gate_override_reason": "가림 중 LiDAR 미연결은 정상 동작이므로 매핑률 gate를 낮춘다. 이 시나리오의 실패 판정 기준은 Fusion ID 유지다.",
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-LC-01",
+      "name": "lane_change",
+      "description": "대상 차량이 인접 차로로 변경하는 구간",
+      "requirements": ["SIM-03", "AI-05"],
+      "exercises": ["lane_assignment", "track_filter", "vehicle_center"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-ONC-01",
+      "name": "oncoming",
+      "description": "반대차로 차량이 정상 접근하는 구간",
+      "requirements": ["AI-05"],
+      "exercises": ["lane_assignment", "target_selector"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-STR-01",
+      "name": "straight",
+      "description": "자차와 대상 차량이 직선 구간을 일정 속도로 주행하는 구간",
+      "requirements": [],
+      "exercises": ["track_filter", "vehicle_center"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-CUR-01",
+      "name": "curve",
+      "description": "곡선 구간에서 지도 위치와 진행 방향을 추정하는 구간",
+      "requirements": ["AI-05"],
+      "exercises": ["lane_assignment", "track_filter"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-ACC-01",
+      "name": "accel_decel",
+      "description": "대상 차량이 가속 후 감속하는 구간",
+      "requirements": [],
+      "exercises": ["track_filter"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    },
+    {
+      "scenario_id": "MAP-MULTI-01",
+      "name": "five_tracks",
+      "description": "동일 시각에 최대 5대의 차량을 객체별 GT와 비교하는 구간",
+      "requirements": ["SIM-03", "NFR-TRACK-5"],
+      "exercises": ["multi_object_evaluation", "track_reassociation"],
+      "gate_overrides": {},
+      "gate_override_reason": null,
+      "data_status": "pending_collection"
+    }
+  ],
+  "deferred_scenarios": []
+}

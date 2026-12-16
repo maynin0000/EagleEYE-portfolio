@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>eagleeye_decision</name>
+  <version>0.1.0</version>
+  <description>순찰차 판단 노드 — 인지 pose 로 순찰 상태(/decision/state)를 정하고 제어 노드에 추종 목표(/decision/target)를 내린다. 경로 이탈·과속 ABORT 를 판정한다.</description>
+  <maintainer email="eagleeye@example.com">EagleEYE Team</maintainer>
+  <license>Proprietary</license>
+
+  <depend>rclpy</depend>
+  <depend>nav_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>eagleeye_msgs</depend>
+  <!-- 순찰 경로(route) · pose 변환(odometry) · DDS 번호(dds_env)를 공용 패키지에서 가져온다.
+       경로는 제어 노드와 같은 코드로 만들어야 판단과 제어가 같은 선을 본다. 제어 패키지는 의존하지 않는다. -->
+  <exec_depend>eagleeye_common</exec_depend>
+  <!-- 순찰 코스 표(config/courses_<map>.yaml)를 읽는다 -->
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이상주행 시나리오 관리</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>이상주행 시나리오 관리</h1>
+  <div class="head-right">
+    <span id="conn" class="pill">확인 중</span>
+    <span id="status" class="pill">IDLE</span>
+    <span id="elapsed" class="mono dim"></span>
+  </div>
+</header>
+
+<main>
+  <!-- ───────────────────────── 지도 ───────────────────────── -->
+  <section id="mapPane">
+    <div class="toolbar">
+      <div class="modes">
+        <button class="mode on" data-mode="route">경로 지정</button>
+        <button class="mode" data-mode="via">경유 경로</button>
+        <button class="mode" data-mode="zone">주입 구간</button>
+        <button class="mode" data-mode="npc">NPC 배치</button>
+        <button class="mode" data-mode="escort">동행 차량</button>
+        <button class="mode" data-mode="patrol">순찰 루트</button>
+        <button class="mode" data-mode="signal">신호 제어</button>
+        <button class="mode" data-mode="pan">이동만</button>
+      </div>
+      <div class="grow"></div>
+      <span id="hint" class="dim">지도를 눌러 출발점을 찍는다</span>
+      <div class="grow"></div>
+      <button id="fit" class="ghost">전체 보기</button>
+      <button id="undoVia" class="ghost" hidden>마지막 점 취소</button>
+      <button id="endVia" class="ghost" hidden>경로 완성</button>
+      <button id="clearRoute" class="ghost">경로 지우기</button>
+    </div>
+    <div id="canvasWrap">
+      <canvas id="map"></canvas>
+      <div id="coord" class="mono"></div>
+    </div>
+    <div id="routeInfo" class="strip dim">경로 없음</div>
+  </section>
+
+  <!-- ───────────────────────── 오른쪽 패널 ───────────────────────── -->
+  <section id="side">
+
+    <div class="card" id="scenarioCard">
+      <h2>시나리오</h2>
+      <div class="row">
+        <button id="start" class="primary">시작</button>
+        <button id="stop" class="danger">종료</button>
+      </div>
+      <div id="runNote" class="note" hidden></div>
+      <label class="field">
+        <span>운용 모드</span>
+        <select id="mode"></select>
+      </label>
+      <p id="modeDoc" class="doc"></p>
+      <label class="field" id="patrolRouteField" hidden>
+        <span>순찰 경로 — 시작하면 PATROL 을 그 출발 위치로</span>
+        <select id="patrolRoute"></select>
+      </label>
+      <p id="patrolRouteDoc" class="doc" hidden>관제에서 순찰을 시작할 때와 같은 자리다. 출발 위치는
+        <b>순찰 루트</b> 카드에서 코스 선 위를 찍어 저장한다. 비우면 PATROL 을 옮기지 않는다.</p>
+      <label class="field">
+        <span>맵</span>
+        <select id="mapName"></select>
+      </label>
+      <label class="field">
+        <span>시드</span>
+        <input id="seed" type="number" step="1">
+      </label>
+    </div>
+
+    <div class="card" id="trackCard">
+      <h2>추적</h2>
+      <p class="doc">판단 노드가 지금 누구를 쫓는지 보인다. 큐의 <b>SUSPECT 추적</b>이 걸리면 SUSPECT 의 자리를
+        판단 노드로 보내고, 판단이 그 자리의 인지 트랙으로 <b>보고 → 추적</b>에 들어간다.
+        순찰 스택을 <b>demo_hint:=true</b> 로 띄워야 받는다.</p>
+      <div class="row">
+        <span class="dim">상태</span>
+        <b id="trackState" class="grow">판단 노드 신호 없음</b>
+        <span id="trackPill" class="pill bad">신호 없음</span>
+      </div>
+      <p id="trackReason" class="doc mono" hidden></p>
+      <div id="trackControl" class="tlines"></div>
+      <div id="trackTarget" class="tlines"></div>
+      <h3>발동</h3>
+      <div id="trackCues" class="tlines"></div>
+      <div id="trackHint" class="tlines"></div>
+      <div class="row">
+        <button id="trackNow" class="grow">지금 SUSPECT 추적</button>
+      </div>
+      <p class="doc">큐와 상관없이 지금 자리로 한 번 보낸다. 리허설 · 트리거가 빗나갔을 때 쓴다. 주행 중에만 보낸다.</p>
+      <h3>관제 AI (모의)</h3>
+      <div id="trackDemo" class="tlines"></div>
+      <div class="row">
+        <button id="aiSuspect" class="grow ghost">AI 의심</button>
+        <button id="aiConfirm" class="grow ghost">AI 확정</button>
+      </div>
+      <p class="doc">순찰 스택을 <code>demo_monitor:=true</code> 로 띄웠을 때 관제 주변 차량 정보에 참값 속도 · 모의 점수를 싣는다.
+        보통은 큐 「AI 의심 · 확정 (모의)」 가 구간 끝에 올린다. 확정하면 comm 이 사건을 등록해 관제에 알림이 뜬다.</p>
+    </div>
+
+    <div class="card" id="envCard">
+      <h2>환경</h2>
+      <label class="field">
+        <span>날씨</span>
+        <select id="weather"></select>
+      </label>
+      <label class="field">
+        <span>시간 <b id="hourVal" class="mono">14</b>시</span>
+        <input id="hour" type="range" min="0" max="23" step="1">
+      </label>
+      <p class="doc">안개는 날씨 FOGGY 로 대신한다.</p>
+    </div>
+
+    <div class="card" id="driveCard">
+      <h2>주행</h2>
+      <label class="field">
+        <span>추적 간격 <b id="gapVal" class="mono">25</b> m</span>
+        <input id="gap" type="range" min="5" max="100" step="1">
+      </label>
+      <label class="field">
+        <span>SUSPECT 목표 속도 <b id="susVal" class="mono">40</b> km/h</span>
+        <input id="susSpeed" type="range" min="10" max="100" step="1">
+      </label>
+      <label class="field">
+        <span>PATROL 상한 <b id="patVal" class="mono">80</b> km/h</span>
+        <input id="patSpeed" type="range" min="20" max="120" step="1">
+      </label>
+      <p class="doc">목표 속도는 간격에서 나온다 — 이 값은 상한일 뿐이다.</p>
+      <label class="field">
+        <span>SUSPECT 회피</span>
+        <select id="susAvoid">
+          <option value="1">켬 — 주변 차량을 비껴간다</option>
+          <option value="0">끔 — 앞차 앞에서 감속·정지만 한다</option>
+        </select>
+      </label>
+      <p class="doc">주입한 이상주행과 섞인다 — 기록의
+        <b class="mono">avoid_offset</b> 열로 걸러낸다.</p>
+      <label class="field">
+        <span>PATROL 회피</span>
+        <select id="patAvoid">
+          <option value="1">켬 — 주변 차량을 비껴가며 간격을 유지한다</option>
+          <option value="0">끔 — 지정 경로만 따라간다</option>
+        </select>
+      </label>
+      <p class="doc">끄면 경로 위의 NPC 를 그대로 들이받는다.</p>
+      <label class="field">
+        <span>회피 시작 거리 <b id="avoidVal" class="mono">50</b> m</span>
+        <input id="avoidStart" type="range" min="20" max="120" step="5">
+      </label>
+      <p class="doc">두 차가 같은 값을 쓴다.
+        <b class="warn">45 m 아래는 기동이 성립하지 않는다.</b></p>
+    </div>
+
+    <div class="card" id="patrolCard">
+      <h2>순찰 루트</h2>
+      <p class="doc">PATROL 이 도는 <b>순환 코스</b>를 짠다. 관제가 순찰을 시작할 때
+        고르는 <b>경로 번호</b>(ROUTE_A …)의 실제 길이 이것이다. SUSPECT 경로와는
+        따로 논다 — 이 코스는 판단 노드가 받는다.</p>
+      <p class="doc"><b>순찰 루트</b> 모드에서 <b>달릴 순서대로</b> 찍는다. 점 사이는
+        같은 차로로 메우고, 마지막 점에서 첫 점으로 돌아오는 길을 붙여 한 바퀴로
+        닫는다. <b>경유 경로</b>와 같은 조작이다 — 두 번째 점부터 그리고, 더블클릭이나
+        <b>코스 완성</b>으로 끝낸다. 차선 변경 없이 같은 차로를 따라 찍는다.</p>
+      <div id="patrolDraft" class="draft dim">초안 없음 — 지도에서 찍는다</div>
+      <div class="row2 two">
+        <label class="field">
+          <span>경로 번호</span>
+          <input id="patrolCode" type="text" placeholder="ROUTE_A" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>이름</span>
+          <input id="patrolName" type="text" placeholder="상암 A 순환">
+        </label>
+      </div>
+      <div class="row">
+        <button id="patrolPickStart" class="ghost grow">출발 위치 찍기</button>
+        <button id="patrolPlace" class="ghost grow">지금 옮기기</button>
+      </div>
+      <p id="patrolStart" class="doc mono"></p>
+      <div class="row">
+        <button id="patrolSend" class="grow">달리는 차에 보내기</button>
+        <button id="patrolSave" class="grow">코스 표에 저장</button>
+      </div>
+      <div id="patrolAsk" class="confirm" hidden>
+        <p id="patrolAskText"></p>
+        <div class="row">
+          <button id="patrolYes" class="danger grow">덮어쓰기</button>
+          <button id="patrolNo" class="ghost grow">그만두기</button>
+        </div>
+      </div>
+      <p class="doc"><b>보내기</b>는 떠 있는 판단 노드에 바로 올린다 — 지금 도는
+        번호면 <b>곧바로 새 코스로 갈아탄다</b>. 판단을 다시 띄우면 사라진다.
+        <b>저장</b>은 코스 표 파일에 적는다 — 판단이 다시 뜰 때 읽고, 관제 지도
+        미리보기(export_courses.py)도 이 파일에서 뽑는다.</p>
+      <p class="doc"><b>출발 위치</b>는 코스와 함께 저장된다. <b>관제 연동</b>을 켜 두면
+        관제가 그 번호로 순찰을 시작할 때 PATROL 을 여기로 옮긴다 — 없으면 MORAI 가 둔 자리에서
+        출발한다. 직선 구간을 고른다 — 커브에서는 옮긴 직후 지그재그로 나간다.</p>
+      <p id="patrolFile" class="doc mono"></p>
+      <div id="patrolList" class="zones"></div>
+      <div class="row">
+        <button id="patrolClear" class="ghost">초안 지우기</button>
+      </div>
+    </div>
+
+    <div class="card" id="signalCard">
+      <h2>신호등</h2>
+      <p class="doc"><b>신호 제어</b> 모드에서 정지선 근처를 누르면 그 신호를
+        고른다. 색을 지정하면 <b>그대로 붙든다</b> — 교차로 주기가 덮으면 다시
+        건다. <b>자동</b> 은 붙들기를 그만두고 주기에 맡긴다.</p>
+      <div id="signalNote" class="note" hidden></div>
+      <div class="row">
+        <span class="dim">고른 신호</span>
+        <b id="signalPicked" class="mono grow">없음</b>
+        <b id="signalColor" class="mono">—</b>
+      </div>
+      <div id="signalButtons" class="sigbtns"></div>
+      <div id="signalHeld" class="zones"></div>
+
+      <h3>계획 — SUSPECT 가 다가오면 자동으로</h3>
+      <p class="doc">손으로 누르면 누르는 시점이 매번 달라 <b>같은 장면이 두 번
+        나오지 않는다</b>. 계획을 두면 SUSPECT 가 정지선에 다가올 때 걸린다.
+        고른 신호를 <b>묶음에 담고</b> 계획을 만든다 — 첫 번째가 주행 방향(적색),
+        나머지는 교차 방향(녹색)이다. 줄을 누르면 방향이 바뀐다.</p>
+      <div class="row">
+        <button id="planTake" class="ghost grow">고른 신호를 묶음에 담기</button>
+      </div>
+      <div id="planDraft" class="zones"></div>
+      <div class="row2">
+        <label class="field">
+          <span>앞선 거리 m</span>
+          <input id="planLead" type="number" step="5" min="5" max="200" value="60">
+        </label>
+        <label class="field">
+          <span>유지 초</span>
+          <input id="planHold" type="number" step="1" min="0.5" max="120" value="10">
+        </label>
+        <label class="field">
+          <span>상한 초</span>
+          <input id="planWait" type="number" step="5" min="1" max="300" value="30">
+        </label>
+      </div>
+      <label class="check">
+        <input id="planTimer" type="checkbox" checked>
+        <span>타이머로 되돌린다 — 끄면 시나리오가 끝날 때까지 적색을 붙든다</span>
+      </label>
+      <label class="check">
+        <input id="planFromStop" type="checkbox" checked>
+        <span>SUSPECT 가 <b>선 뒤부터</b> 잰다 — 끄면 발동 시점부터 잰다</span>
+      </label>
+      <div class="row">
+        <button id="planAdd" class="grow">계획 추가</button>
+      </div>
+      <div id="signalPlans" class="zones"></div>
+    </div>
+
+    <div class="card" id="batchCard">
+      <h2>대량 수집</h2>
+      <p class="doc">유형이 정한 것은 두고 아래 요소만 흔들어 규모만큼 반복한다.</p>
+      <label class="field">
+        <span>데이터 유형</span>
+        <select id="batchKind"></select>
+      </label>
+      <p id="batchKindDoc" class="doc"></p>
+      <div class="row2">
+        <label class="field">
+          <span>데이터 규모 (세트)</span>
+          <input id="batchCount" type="number" min="1" max="1000" step="1">
+        </label>
+        <label class="field">
+          <span>시드</span>
+          <input id="batchSeed" type="number" step="1">
+        </label>
+        <label class="field">
+          <span>센서 캡처</span>
+          <select id="batchCapture">
+            <option value="1">켬</option>
+            <option value="0">끔 — GT 만</option>
+          </select>
+        </label>
+      </div>
+      <p class="doc">센서 캡처는 60초 run 100회면 <b class="warn">약 12 GB</b> 다.</p>
+
+      <label class="field">
+        <span>위치 후보</span>
+        <select id="batchRequireFull">
+          <option value="1">요청한 주행 거리를 채우는 곳만</option>
+          <option value="0">전부 — 못 채우면 짧게 달린다</option>
+        </select>
+      </label>
+      <p class="doc">채우는 곳만 쓰면 모든 run 이 같은 거리를 달리고, 대신
+        장소가 줄어든다.</p>
+
+      <div id="batchFactors" class="factors"></div>
+
+      <div class="row" style="margin-top:10px">
+        <button id="batchStart" class="primary">수집 시작</button>
+        <button id="batchStop" class="danger">중단</button>
+      </div>
+      <div id="batchNote" class="note" hidden></div>
+
+      <!-- 시작 전 확인. 수집 시작을 누르면 규모만큼 미리 돌려 본 결과가
+           여기 뜨고, 사람이 한 번 더 확인해야 실제로 시작한다. 100회를
+           걸어 놓고 30분 뒤에 "요청한 거리를 못 달렸다" 를 알게 되는 것을
+           막는 것이 목적이다. -->
+      <div id="batchConfirm" class="confirm" hidden>
+        <div id="batchConfirmBody"></div>
+        <div class="row" style="margin-top:10px">
+          <button id="batchGo" class="primary">이대로 수집 시작</button>
+          <button id="batchCancel" class="ghost">취소</button>
+        </div>
+      </div>
+      <div id="batchProgress" class="zones"></div>
+    </div>
+
+    <div class="card" id="zoneCard">
+      <h2>이상주행 주입</h2>
+      <label class="field">
+        <span>유형</span>
+        <select id="zoneType"></select>
+      </label>
+      <p id="zoneDoc" class="doc"></p>
+      <div class="row2">
+        <label class="field">
+          <span>크기</span>
+          <input id="zoneMag" type="number" step="0.05">
+        </label>
+        <label class="field">
+          <span>지속 초</span>
+          <input id="zoneDur" type="number" step="0.1" min="0" max="10">
+        </label>
+        <label class="field">
+          <span>반복 간격 초</span>
+          <input id="zoneInt" type="number" step="0.1" min="0.2" max="60">
+        </label>
+      </div>
+      <p class="doc">구간 안에서 이 간격으로 펄스를 한 발씩 쏜다.</p>
+      <div id="zones" class="zones"></div>
+      <div class="row">
+        <button id="clearZones" class="ghost">구간 모두 지우기</button>
+      </div>
+    </div>
+
+    <div class="card" id="npcCard">
+      <h2>NPC 교통</h2>
+      <label class="field">
+        <span>종류</span>
+        <select id="npcKind"></select>
+      </label>
+      <p id="npcDoc" class="doc"></p>
+      <label class="field">
+        <span>도착하면</span>
+        <select id="npcAction"></select>
+      </label>
+      <p id="npcActionDoc" class="doc"></p>
+      <div class="row2">
+        <label class="field">
+          <span>차종</span>
+          <select id="npcModel"></select>
+        </label>
+        <label class="field">
+          <span>색</span>
+          <select id="npcColor"></select>
+        </label>
+        <label class="field">
+          <span>속도 km/h</span>
+          <input id="npcSpeed" type="number" step="1" min="5" max="120">
+        </label>
+      </div>
+      <p id="npcModelDoc" class="doc"></p>
+      <p class="doc">비우면 내장 AI 가 <b>링크 제한속도 가까이</b> 몬다 (실측
+        48~60 km/h, 도로마다 다르다). 이것은 <b>상한이지 목표가 아니다</b> —
+        그 도로가 48 이면 60 을 걸어도 48 로 달린다. 실제로는 건 값보다 1 km/h
+        쯤 낮게 달린다.</p>
+      <p class="doc"><b>NPC 배치</b> 모드에서 지도를 누른다 — 정지는 한 점이고,
+        주행은 <b>갈 길을 순서대로</b> 찍은 뒤 더블클릭 또는 <b>NPC 놓기</b> 로
+        끝낸다 (마지막 점이 도착점이다). 차종·색·속도는 <b>찍는 순간의 값</b>이
+        그 차에 붙는다.</p>
+      <p class="doc">찍은 점들로 <b>밟을 링크가 정해진다.</b> 도착점만 주면
+        경로는 시뮬레이터가 짜서 <b>run 마다 다른 길로 간다</b> — 지도에서
+        <b>실선</b>이 정해진 길이고, <b>점선</b>은 길을 못 찾아 시뮬레이터에
+        맡긴 차다.</p>
+      <div id="npcs" class="zones"></div>
+      <div class="row">
+        <button id="clearNpcs" class="ghost">NPC 모두 지우기</button>
+      </div>
+    </div>
+
+    <div class="card" id="escortCard">
+      <h2>동행 차량</h2>
+      <p class="doc"><b>우리가 모는 주변 차량</b>이다. NPC 는 시뮬레이터 내장 AI 가
+        몰지만, 이 차들은 SUSPECT 와 <b>같은 참값 AD</b> 가 몬다 — 찍은 길을
+        그대로 따라가고, 적색 신호에 선다.</p>
+      <div class="row2">
+        <label class="field">
+          <span>차종</span>
+          <select id="escortModel"></select>
+        </label>
+        <label class="field">
+          <span>색</span>
+          <select id="escortColor"></select>
+        </label>
+        <label class="field">
+          <span>속도 km/h</span>
+          <input id="escortSpeed" type="number" step="1" min="10" max="140">
+        </label>
+      </div>
+      <p class="doc">속도를 비우면 <b>SUSPECT 목표 속도</b>를 따라간다. 나란히
+        달리는 것이 이 차들의 일이라, 다른 값을 넣으면 곧 뒤처지거나 앞선다.
+        NPC 의 속도와 달리 이것은 <b>상한이 아니라 목표</b>다.</p>
+      <p class="doc"><b>동행 차량</b> 모드에서 갈 길을 순서대로 찍고 더블클릭 또는
+        <b>차량 놓기</b> 로 끝낸다. 대수는 <span id="escortMax">5</span>대까지다 —
+        한 틱에 차마다 제어가 한 번씩 나가므로 그 이상은 SUSPECT 주행이 흔들린다.</p>
+      <div id="escorts" class="zones"></div>
+      <div class="row">
+        <button id="clearEscorts" class="ghost">동행 차량 모두 지우기</button>
+      </div>
+    </div>
+
+    <div class="card" id="linkCard">
+      <h2>관제 연동</h2>
+      <p class="doc">관제에서 <b>순찰이 시작되면</b> 시나리오를 띄우고, 운용자가 <b>출동 확정</b>을
+        누르면 차량 큐의 <b>경찰차 출동 확정</b> 신호를 쏘고, <b>순찰이 끝나면</b> 멈춘다.
+        관제 화면과 같은 채널을 <b>읽기만</b> 한다 — 관제에 아무것도 보내지 않는다.</p>
+      <div id="linkNote" class="note" hidden></div>
+      <div class="row">
+        <span class="dim">상태</span>
+        <b id="linkStatus" class="mono grow">꺼짐</b>
+      </div>
+      <p id="linkSession" class="doc mono"></p>
+      <label class="field">
+        <span>순찰이 시작되면 불러올 설정</span>
+        <select id="linkPreset"></select>
+      </label>
+      <p class="doc"><b>실제 시연</b> 모드인 설정만 시작한다 — 데이터 수집이면 이 노드가
+        PATROL 을 몰아 순찰 스택과 싸운다. 비우면 지금 화면 설정 그대로 시작한다.</p>
+      <div class="row">
+        <button id="linkToggle" class="grow">관제 연동 켜기</button>
+      </div>
+      <p id="linkEnv" class="doc mono"></p>
+    </div>
+
+    <div class="card" id="cueCard">
+      <h2>차량 큐</h2>
+      <p class="doc">언제 어느 NPC 에 무엇을 시킬지 정한다. 신호 대기 동안
+        교차로를 지나가는 차, 차선 변경 장면의 옆 차, 경찰차 출동이 전부
+        이것이다. <b>대기 차량</b>으로 놓은 NPC 가 여기서 출발한다.</p>
+      <label class="field" id="cueTargetField">
+        <span>대상 NPC</span>
+        <select id="cueTarget"></select>
+      </label>
+      <label class="field">
+        <span>발동 조건</span>
+        <select id="cueTrigger"></select>
+      </label>
+      <p id="cueTriggerDoc" class="doc"></p>
+      <div class="row2">
+        <label class="field" id="cueSField" hidden>
+          <span>지점 m</span>
+          <input id="cueS" type="number" step="5" min="0">
+        </label>
+        <label class="field" id="cuePlanField" hidden>
+          <span>신호 계획</span>
+          <select id="cuePlan"></select>
+        </label>
+        <label class="field" id="cueNameField" hidden>
+          <span>외부 신호</span>
+          <select id="cueName"></select>
+        </label>
+        <label class="field" id="cueZoneField" hidden>
+          <span>주입 구간</span>
+          <select id="cueZone"></select>
+        </label>
+        <label class="field">
+          <span>지연 초</span>
+          <input id="cueDelay" type="number" step="0.5" min="0" max="120" value="0">
+        </label>
+      </div>
+      <label class="field">
+        <span>동작</span>
+        <select id="cueAction"></select>
+      </label>
+      <p id="cueActionDoc" class="doc"></p>
+      <label class="field" id="cueSpeedField">
+        <span>속도 km/h</span>
+        <input id="cueSpeed" type="number" step="1" min="5" max="120">
+      </label>
+      <div class="row">
+        <button id="cueAdd" class="grow">큐 추가</button>
+      </div>
+      <div id="cues" class="zones"></div>
+      <div class="row">
+        <button id="clearCues" class="ghost">큐 모두 지우기</button>
+      </div>
+      <h3>외부 신호 보내기</h3>
+      <p class="doc">주행 중에만 눌린다. <b>관제 연동</b>을 켜 두면 관제에서
+        출동 확정을 누를 때 같은 신호가 나간다 — 시연 9단계다.</p>
+      <div id="externalButtons" class="sigbtns"></div>
+    </div>
+
+    <div class="card" id="presetCard">
+      <h2>설정 저장</h2>
+      <div class="row">
+        <input id="presetName" type="text" placeholder="이름">
+        <button id="savePreset">저장</button>
+      </div>
+      <div id="presets" class="presets"></div>
+    </div>
+
+    <div class="card" id="logCard">
+      <h2>기록</h2>
+      <div id="log" class="log"></div>
+    </div>
+
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

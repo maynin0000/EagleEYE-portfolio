@@ -1,0 +1,29 @@
+logLevel: info
+logDestinations: [stdout]
+
+api: true
+apiAddress: :9997
+
+metrics: true
+metricsAddress: :9998
+
+rtsp: true
+rtspTransports: [tcp]
+rtspAddress: :8554
+
+rtmp: false
+hls: false
+srt: false
+moq: false
+
+webrtc: true
+webrtcAddress: :8889
+webrtcAllowOrigins: ["*"]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: true
+webrtcAdditionalHosts: [127.0.0.1]
+
+paths:
+  pv_001:
+    source: publisher

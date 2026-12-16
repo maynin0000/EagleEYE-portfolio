@@ -1,0 +1,62 @@
+{
+  "run": "20260921-113750-scenario",
+  "clock_contract": {
+    "camera_alignment": "MORAI acquisition epoch",
+    "lidar_alignment": "VLP timestamp reconstructed with host receive hour",
+    "gps_imu_alignment": "host receive epoch proxy; acquisition unavailable",
+    "availability": "host receive epoch; completed Camera JPEG and LiDAR frame",
+    "camera_detector_ready_time": "not recorded",
+    "online_receive_clock": "process monotonic; do not compare numerically with host epoch"
+  },
+  "quality": {
+    "camera": {
+      "sample_count": 167,
+      "alignment_duplicate_count": 0,
+      "alignment_reversal_count": 0,
+      "alignment_jump_count": 0,
+      "receive_duplicate_count": 0,
+      "receive_reversal_count": 0,
+      "receive_jump_count": 0,
+      "missing_receive_count": 0
+    },
+    "lidar": {
+      "sample_count": 78,
+      "alignment_duplicate_count": 0,
+      "alignment_reversal_count": 0,
+      "alignment_jump_count": 0,
+      "receive_duplicate_count": 0,
+      "receive_reversal_count": 0,
+      "receive_jump_count": 0,
+      "missing_receive_count": 0
+    },
+    "gps": {
+      "sample_count": 166,
+      "alignment_duplicate_count": 0,
+      "alignment_reversal_count": 0,
+      "alignment_jump_count": 0,
+      "receive_duplicate_count": 0,
+      "receive_reversal_count": 0,
+      "receive_jump_count": 0,
+      "missing_receive_count": 0
+    },
+    "imu": {
+      "sample_count": 326,
+      "alignment_duplicate_count": 25,
+      "alignment_reversal_count": 0,
+      "alignment_jump_count": 0,
+      "receive_duplicate_count": 25,
+      "receive_reversal_count": 0,
+      "receive_jump_count": 0,
+      "missing_receive_count": 0
+    }
+  },
+  "lidar_frames": 78,
+  "nearest_camera_count": 78,
+  "nearest_future_acquisition_count": 33,
+  "nearest_late_arrival_count": 33,
+  "causal_camera_count": 57,
+  "causal_gps_count": 78,
+  "causal_imu_count": 78,
+  "causal_all_sensor_count": 57,
+  "camera_selection_changed_count": 12
+}

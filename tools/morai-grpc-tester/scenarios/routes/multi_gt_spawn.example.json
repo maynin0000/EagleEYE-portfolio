@@ -1,0 +1,24 @@
+{
+  "run_id": "multi-spawn-smoke-01",
+  "scenario_id": "MAP-MULTI-01",
+  "split": "calibration",
+  "map": "R_KR_PG_KIAPI",
+  "seed": null,
+  "ego_id": "0",
+  "vehicles": [
+    {
+      "actor_id": "multi-a", "gt_object_id": "vehicle-a",
+      "spawn": {
+        "model": "2021_Hyundai_G80", "mode": "stationary", "speed_kph": 0,
+        "position": [656.38, -1010.31, 0.5], "rotation": [0, 0, 132]
+      }
+    },
+    {
+      "actor_id": "multi-b", "gt_object_id": "vehicle-b",
+      "spawn": {
+        "model": "2021_Hyundai_G80", "mode": "stationary", "speed_kph": 0,
+        "position": [646.38, -999.31, 0.5], "rotation": [0, 0, 132]
+      }
+    }
+  ]
+}

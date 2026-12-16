@@ -1,0 +1,73 @@
+#!/bin/sh
+TYPES="feat|fix|refactor|test|chore|docs|style"
+BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+# rebase, cherry-pick 등 detached HEAD 상태는 git 내부 동작이므로 검사하지 않는다
+[ -z "$BRANCH" ] && exit 0
+
+case "$BRANCH" in
+  develop|master)
+    echo ""
+    echo "develop/master 에서는 커밋할 수 없습니다."
+    echo ""
+    echo "작업 브랜치를 먼저 만드세요:"
+    echo "  git start <type> <이슈번호> <영문-slug>"
+    echo "  예) git start feat 45 user-lookup-api"
+    echo ""
+    exit 1 ;;
+esac
+
+if ! echo "$BRANCH" | grep -qE "^($TYPES)/S15P21A205-[0-9]+-[a-z0-9-]+$"; then
+  echo ""
+  echo "브랜치명 규칙 위반: $BRANCH"
+  echo "형식: <type>/S15P21A205-<번호>-<영문-slug>"
+  echo "type: $TYPES"
+  echo ""
+  exit 1
+fi
+
+MSG=$(head -1 "$1")
+
+# 머지·리버트는 git이 메시지를 만들므로 검사하지 않는다
+# (prepare-commit-msg가 이슈 키를 먼저 붙인 경우도 인식하도록 키를 떼고 판별)
+BODY=$(printf '%s' "$MSG" | sed -E 's/^S15P21A205-[0-9]+ //')
+case "$BODY" in
+  Merge*|Revert*) exit 0 ;;
+esac
+
+FAILED=0
+
+if ! echo "$MSG" | grep -qE "^S15P21A205-[0-9]+ ($TYPES)(\([a-z0-9-]+\))?: ."; then
+  echo "형식 위반: $MSG"
+  FAILED=1
+else
+  # 한글은 UTF-8에서 한 글자가 3바이트라 grep의 .{5,} 로는 글자 수를 셀 수 없다.
+  # 연속 바이트(0x80-0xBF)를 지워 한 글자당 1바이트로 만든 뒤 센다
+  DESC=$(printf '%s' "$MSG" | sed -E "s/^S15P21A205-[0-9]+ ($TYPES)(\([a-z0-9-]+\))?: //")
+  LEN=$(printf '%s' "$DESC" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' ')
+  if [ "$LEN" -lt 5 ]; then
+    echo "설명이 5자 미만: $MSG"
+    FAILED=1
+  fi
+fi
+
+if echo "$MSG" | grep -qE '(수정|작업|업데이트|ㅇㅇ)$'; then
+  echo "모호한 메시지: $MSG"
+  FAILED=1
+fi
+
+if echo "$MSG" | grep -qE '\.$'; then
+  echo "마침표로 끝남: $MSG"
+  FAILED=1
+fi
+
+if [ "$FAILED" -ne 0 ]; then
+  echo ""
+  echo "커밋 메시지 형식: <type>(<scope>): <한글 설명>   ※ (scope)는 선택"
+  echo "type: $TYPES"
+  echo "예) feat(perception): 차선 횡편차 산출 로직 추가"
+  echo ""
+  echo "이슈 키는 직접 쓰지 마세요. 자동으로 붙습니다."
+  echo ""
+  exit 1
+fi

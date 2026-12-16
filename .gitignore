@@ -1,0 +1,128 @@
+# 리포지토리 루트 .gitignore
+# 파트별 규칙은 아래 섹션으로 나눠 둔다. 추가할 때는 해당 섹션에 넣는다.
+# 커밋하면 안 되는 산출물 목록은 docs/git_convention.md 3.3 참고.
+
+# ── 커밋하지 않는 산출물 (git_convention.md 3.3) ──────────────────
+# 모델 가중치 — model_version 문자열로 추적한다
+*.pt
+*.pth
+*.onnx
+*.engine
+*.tflite
+
+# rosbag
+*.bag
+*.db3
+*.db3-shm
+*.db3-wal
+
+# 캡처 영상 · 이벤트 클립
+*.mp4
+*.avi
+*.mkv
+
+# 비밀값 — 한 번 커밋되면 히스토리에서 지우기 어렵다
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+
+# ── SIM : ros2/ (colcon 워크스페이스) ─────────────────────────────
+# colcon 은 실행한 디렉터리에 산출물을 만든다. 루트에서 돌리든
+# ros2/<pkg>/ 안에서 돌리든 걸러지도록 깊이를 열어 둔다.
+ros2/**/build/
+ros2/**/install/
+ros2/**/log/
+
+# ── AI : ai/ (Python) ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.feature-venv/
+.pytest_cache/
+.ipynb_checkpoints/
+ai/datasets/
+ai/runs/
+ai/weights/
+ai/feature/sample_data/
+ai/feature/sample_data*.zip
+# 피처 검증 과정에서 다시 생성할 수 있는 중간 산출물
+ai/feature/output/.matplotlib/
+ai/feature/output/preprocessing/
+ai/feature/output/lane_center_deviation_feature/sensor_lane_center_deviation.jsonl
+wandb/
+mlruns/
+
+# ── 개발용 도구 : tools/ ─────────────────────────────────
+# 시나리오 주행 기록(states.csv · events.jsonl)은 run 산출물이다
+tools/morai-grpc-tester/runs/
+# 주행 궤적 기록(trace.csv · meta.json)도 run 산출물이다
+ros2/runs/
+
+# ── BE : backend/ (Node.js + Prisma) ──────────────────────────────
+backend/uploads/
+*.sqlite
+*.sqlite3
+
+# ── FE : frontend/ (React + Vite) ─────────────────────────────────
+.vite/
+dist-ssr/
+*.local
+
+# ── 공통 (Node · 빌드 · 테스트) ───────────────────────────────────
+node_modules/
+.tools/
+dist/
+coverage/
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── 에디터 · OS ───────────────────────────────────────────────────
+.idea/
+.vscode/*
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── SIM : ros2/ 개인 작업물 — 팀과 공유하지 않는다 ────────────────
+# ros2/* 로 통째로 막지 않는다. 다른 사람도 ros2/ 아래에 폴더를 만들고 있어서,
+# 통짜 규칙을 두면 그쪽이 나중에 더하는 파일이 조용히 무시된다.
+ros2/eagleeye_dashboard/
+ros2/인지노드-가이드.md
+ros2/데이터수집-사용법.md
+# 검토 메모(참고 코드 병합 · 관리 패널 연결 · 서버 분산 배치 · 문서 불일치) — 결정 전 개인 정리
+ros2/검토/
+
+# 작업용 참고 자료 — 리포에 넣지 않는다 (MgeoData 만 188MB)
+ros2/ref/
+ros2/data/
+ros2/code/
+
+# `~` 가 안 풀린 채로 파일을 열면 작업 폴더 밑에 **리터럴 `~` 폴더**가 생긴다. 원인 하나는
+# 2026-09-24 에 고쳤지만(comm 의 명령 기록 경로 — command_log.py), 같은 실수는 어디서든
+# 다시 날 수 있고 그때 조용히 커밋되면 안 된다.
+~/
+**/~/
+
+# Claude Code 작업 폴더(워크트리 · 세션 파일) — 도구 로컬
+.claude/
+
+# ── git-lfs 가 자동으로 쓰는 훅 — **절대 커밋하지 않는다** ────────────
+# core.hooksPath 가 리포의 .githooks 를 가리켜서 git-lfs 가 여기에 제 훅을 쓴다.
+# 그 훅은 첫 줄에서 `command -v git-lfs || exit 2` 를 한다 — 커밋되면 **git-lfs 가 없는
+# 팀원의 checkout · commit · merge · push 가 전부 거부된다.** 팀 작업물이 아니라 도구
+# 생성물이고, 각자 로컬에서 다시 생긴다.
+# 우리가 쓰는 훅(commit-msg · prepare-commit-msg)은 추적 중이므로 이름으로 막는다.
+.githooks/post-checkout
+.githooks/post-commit
+.githooks/post-merge
+.githooks/pre-push
